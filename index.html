@@ -1982,7 +1982,17 @@ function shorten(s){ s=s.replace(/\{their\}/g,"their"); return s.length>62 ? s.s
 function stripTok(s){ return s.replace(/\{their\}/g,"their").replace(/\{name\}/g,"the student"); }
 
 /* ============================================================ RENDER: BANK ============================================================ */
+/* renderBank() rebuilds the whole editor, so keep which sections were open and
+   where the page was scrolled; otherwise every add/delete collapses everything. */
 function renderBank(){
+  const w=document.getElementById("bankWrap");
+  const open=new Set([...w.querySelectorAll("details.acc[open] > summary")].map(x=>x.childNodes[0].textContent));
+  const y=window.scrollY, mainEl=document.getElementById("tab-bank"), my=mainEl?mainEl.scrollTop:0;
+  renderBankInner();
+  w.querySelectorAll("details.acc").forEach(d=>{ if(open.has(d.querySelector("summary").childNodes[0].textContent)) d.open=true; });
+  window.scrollTo(0,y); if(mainEl) mainEl.scrollTop=my;
+}
+function renderBankInner(){
   const w=document.getElementById("bankWrap");
   w.innerHTML =
     '<div class="bank-title">'+
