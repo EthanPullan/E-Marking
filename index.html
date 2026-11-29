@@ -242,6 +242,8 @@
   }
   .bank-item textarea.tx{min-height:38px;resize:vertical;font-family:var(--serif);font-size:13.5px}
   .bank-item .tag-sel{font-size:12px;padding:7px 8px;border:1px solid var(--line-strong);border-radius:8px;background:var(--card);color:var(--ink-soft)}
+  .bank-item.unit-hidden{opacity:.5}
+  .unit-toggle{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:var(--ink-soft);cursor:pointer;white-space:nowrap;padding:6px 4px}
   .add-line{display:flex;gap:8px;margin-top:10px;align-items:center;flex-wrap:wrap}
   .add-line input,.add-line textarea,.add-line select{
     font-family:var(--sans);font-size:13px;padding:8px 10px;border:1px solid var(--line-strong);border-radius:8px;background:var(--card);color:var(--ink);
@@ -393,7 +395,7 @@
     <h3>Editing your comment bank</h3>
     <p>Open the <b>Comment bank</b> tab to reword, add, or delete any option — proficiency words, stems, evidence, assignments, growth focuses, and next steps. This is where you tailor each subject to what you actually taught this term. A few extra controls live there too:</p>
     <ul>
-      <li><b>uses units</b> — for subjects that organize work into topics or units (common in Science). When on, you can group evidence by unit and choose whether the unit name appears in the comment.</li>
+      <li><b>uses units</b> — for subjects that organize work into topics or units (common in Science). When on, you can group evidence by unit and choose whether the unit name appears in the comment. In the <b>Units</b> list, untick <b>Show</b> to hide a unit — its evidence disappears from the pickers (and is dimmed in the editor) until you tick it again. Nothing is deleted.</li>
       <li><b>say &ldquo;understanding&rdquo;</b> — makes lines read &ldquo;demonstrates an excellent <i>understanding</i> in&hellip;&rdquo; instead of &ldquo;excellent <i>proficiency</i> in&hellip;&rdquo; (the <i>a</i>/<i>an</i> is handled for you).</li>
       <li><b>evidence varies by level</b> — gives each piece of evidence four versions (4/3/2/1), so the wording itself shifts with the level rather than only the proficiency word.</li>
       <li>Each <b>assignment</b> can be available on every stem, or limited to one (for example, an essay that only belongs under Writing).</li>
@@ -1401,7 +1403,7 @@ function newStrength(){
   if(def && byId(B().stems, def.stemId)){
     const stemId=def.stemId;
     const task=def.taskId && byId(B().tasks, def.taskId);
-    const taskId=(task && task.stemId===stemId) ? def.taskId : "";
+    const taskId=(task && task.stemId===stemId && !taskHidden(task)) ? def.taskId : "";
     const asg=def.assignmentId && byId(B().assignments||[], def.assignmentId);
     row={id:uid("s"), stemId, level:"3", desc:B().descriptors["3"][0], taskId, assignmentId:asg?def.assignmentId:""};
   } else {
@@ -1783,7 +1785,7 @@ function strengthRow(stu, s){
   taskSel.appendChild(new Option("— choose evidence —",""));
   if(B().usesUnits){
     B().units.forEach(u=>{
-      const ts=B().tasks.filter(t=>t.stemId===s.stemId && t.unitId===u.id);
+      const ts=B().tasks.filter(t=>t.stemId===s.stemId && t.unitId===u.id && (!u.hidden || t.id===s.taskId));
       if(!ts.length) return;
       const og=document.createElement("optgroup"); og.label=u.label;
       ts.forEach(t=>{ const o=new Option(shorten(t.text), t.id); if(t.id===s.taskId) o.selected=true; og.appendChild(o); });
@@ -2066,10 +2068,15 @@ function renderBank(){
     w.appendChild(acc("Units", B().units.length, body=>{
       B().units.forEach(u=>{
         const it=bankItem();
+        if(u.hidden) it.classList.add("unit-hidden");
+        const tg=document.createElement("label"); tg.className="unit-toggle"; tg.title="Untick to hide this unit and all its evidence from the pickers";
+        const tgc=document.createElement("input"); tgc.type="checkbox"; tgc.checked=!u.hidden;
+        tgc.addEventListener("change",()=>{ u.hidden=!tgc.checked; setDirty(); it.classList.toggle("unit-hidden",u.hidden); w.querySelectorAll('[data-unit="'+u.id+'"]').forEach(r=>r.classList.toggle("unit-hidden",u.hidden)); renderBuilder(); });
+        tg.append(tgc,document.createTextNode("Show"));
         const lab=mkInput(u.label,"tx",v=>{u.label=v;setDirty();renderBuilder();}); lab.style.flex="0 0 200px";
         const ctx=mkInput(u.context,"tx",v=>{u.context=v;setDirty();updateRowPreview();}); ctx.placeholder="phrase, e.g. our chemistry unit";
         const del=mkDel(()=>{ if(confirm("Delete this unit and its evidence tasks?")){ removeUnit(u.id); renderBank(); render(); }});
-        it.append(lab,ctx,del); body.appendChild(it);
+        it.append(tg,lab,ctx,del); body.appendChild(it);
       });
       const add=document.createElement("div"); add.className="add-line";
       const a=document.createElement("input"); a.placeholder="unit name"; a.style.flex="0 0 200px";
@@ -2091,9 +2098,10 @@ function renderBank(){
       const g=document.createElement("div"); g.className="bank-group";
       g.innerHTML='<div class="gh">'+esc(st.label)+'</div>';
       B().tasks.filter(t=>t.stemId===st.id).forEach(t=>{
-        if(B().leveledEvidence){ g.appendChild(leveledTaskItem(t)); return; }
-        const it=bankItem();
-        if(B().usesUnits){ const usel=mkUnitSelect(t.unitId, v=>{t.unitId=v;setDirty();render();}); it.append(usel); }
+        if(B().leveledEvidence){ const li=leveledTaskItem(t); li.dataset.unit=t.unitId||""; if(taskHidden(t)) li.classList.add("unit-hidden"); g.appendChild(li); return; }
+        const it=bankItem(); it.dataset.unit=t.unitId||"";
+        if(taskHidden(t)) it.classList.add("unit-hidden");
+        if(B().usesUnits){ const usel=mkUnitSelect(t.unitId, v=>{t.unitId=v;it.dataset.unit=v;it.classList.toggle("unit-hidden",unitHidden(v));setDirty();render();}); it.append(usel); }
         const txt=mkTextarea(t.text,"tx",v=>{t.text=v;setDirty();render();});
         const del=mkDel(()=>{ B().tasks=B().tasks.filter(x=>x.id!==t.id); setDirty(); renderBank(); render(); });
         it.append(txt,del); g.appendChild(it);
@@ -2202,6 +2210,10 @@ function bankItem(){ const d=document.createElement("div"); d.className="bank-it
 function mkInput(val,cls,onChange){ const i=document.createElement("input"); i.className=cls; i.value=val; i.addEventListener("change",e=>onChange(e.target.value)); return i; }
 function mkTextarea(val,cls,onChange){ const t=document.createElement("textarea"); t.className=cls; t.value=val; t.addEventListener("change",e=>onChange(e.target.value)); return t; }
 function mkDel(fn){ const b=document.createElement("button"); b.className="btn danger sm"; b.textContent="✕"; b.title="Delete"; b.addEventListener("click",fn); return b; }
+/* A unit can be switched off in the Units list. Its evidence is then hidden from
+   every picker (a row that already uses it keeps showing it) and dimmed in the editor. */
+function unitHidden(unitId){ const b=B(); if(!b.usesUnits) return false; const u=byId(b.units,unitId); return !!(u && u.hidden); }
+function taskHidden(t){ return unitHidden(t.unitId); }
 function mkUnitSelect(sel,onChange){ const s=document.createElement("select"); s.className="tag-sel"; s.innerHTML=optionList(B().units,sel,o=>o.label); s.addEventListener("change",e=>onChange(e.target.value)); return s; }
 /* One evidence task shown as four per-level boxes (4/3/2/1), for banks with
    level-specific evidence turned on. */
@@ -2238,7 +2250,7 @@ function bumpAccCount(body){
 }
 function fillEvidenceOptions(sel, stemId, selId){
   sel.innerHTML=""; sel.appendChild(new Option("— choose evidence —",""));
-  B().tasks.filter(t=>t.stemId===stemId).forEach(t=>{ const o=new Option(shorten(t.text), t.id); if(t.id===selId)o.selected=true; sel.appendChild(o); });
+  B().tasks.filter(t=>t.stemId===stemId && (!taskHidden(t) || t.id===selId)).forEach(t=>{ const o=new Option(shorten(t.text), t.id); if(t.id===selId)o.selected=true; sel.appendChild(o); });
   sel.value=selId||"";
 }
 function fillAssignmentOptions(sel, stemId, selId){
@@ -2268,7 +2280,7 @@ function strengthDefaultRow(d, i, body){
   }
   stemSel.addEventListener("change", e=>{
     d.stemId=e.target.value;
-    const first=B().tasks.find(t=>t.stemId===d.stemId); d.taskId=first?first.id:"";
+    const first=B().tasks.find(t=>t.stemId===d.stemId && !taskHidden(t)); d.taskId=first?first.id:"";
     fillEvidenceOptions(evSel, d.stemId, d.taskId);
     if(asg){
       const cur=d.assignmentId && byId(B().assignments||[], d.assignmentId);
@@ -2426,7 +2438,7 @@ function normalizeBank(bk){
     bk.descriptors[l] = arr.length ? arr : clone(DEFAULT_DESCRIPTORS[l]);
   });
 
-  bk.units = objs(bk.units).map(u=>{ u.id=S(u.id).trim()||uid("unit"); u.label=S(u.label); return u; });
+  bk.units = objs(bk.units).map(u=>{ u.id=S(u.id).trim()||uid("unit"); u.label=S(u.label); if("hidden" in u) u.hidden=u.hidden===true; return u; });
 
   bk.tasks = objs(bk.tasks).map(t=>{
     t.id=S(t.id).trim()||uid("task"); t.stemId=S(t.stemId); t.text=S(t.text);
