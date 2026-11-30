@@ -7,13 +7,14 @@
 <style>
   :root{
     --paper:#f6f1e6; --paper2:#efe6d4; --card:#fffdf8;
-    --ink:#23231f; --ink-soft:#615f55; --ink-faint:#8c897c;
+    --ink:#23231f; --ink-soft:#615f55; --ink-faint:#696659;
     --line:#ddd2bb; --line-strong:#c7b99c;
+    --control-line:#8f846c; /* form-control borders: >=3:1 against card/paper (WCAG 1.4.11) */
     --accent:#0f6f63; --accent-d:#0a514a;
     --strength:#1f7a4d; --strength-bg:#ebf4ec; --strength-line:#bcdcc4;
-    --growth:#a96712; --growth-bg:#f7efdf; --growth-line:#e6d4ab;
+    --growth:#8f5710; --growth-bg:#f7efdf; --growth-line:#e6d4ab;
     --danger:#a23b2e;
-    --l4:#1f7a4d; --l3:#157a87; --l2:#bd8a16; --l1:#b1543f;
+    --l4:#1f7a4d; --l3:#157a87; --l2:#946b0e; --l1:#b1543f;
     --serif:Georgia,'Iowan Old Style','Palatino Linotype','Book Antiqua','Times New Roman',serif;
     --sans:ui-sans-serif,-apple-system,'Segoe UI',Roboto,system-ui,sans-serif;
     --shadow:0 1px 2px rgba(40,34,20,.06),0 8px 24px -12px rgba(40,34,20,.18);
@@ -52,7 +53,7 @@
   .bank-picker label{font-size:10px;text-transform:uppercase;letter-spacing:.12em;color:var(--ink-faint);font-weight:700}
   .bank-picker select{
     font-family:var(--serif);font-size:14px;font-weight:700;color:var(--accent-d);
-    padding:6px 10px;border:1px solid var(--line-strong);border-radius:9px;background:var(--card);cursor:pointer;
+    padding:6px 10px;border:1px solid var(--control-line);border-radius:9px;background:var(--card);cursor:pointer;
   }
   .bank-picker .newbank{font-size:12px;padding:6px 9px}
   .bar-right{margin-left:auto;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
@@ -62,7 +63,7 @@
   /* ---------- Buttons ---------- */
   button.btn{
     font-family:var(--sans);font-size:13px;font-weight:600;cursor:pointer;
-    border-radius:9px;padding:8px 13px;border:1px solid var(--line-strong);
+    border-radius:9px;padding:8px 13px;border:1px solid var(--control-line);
     background:var(--card);color:var(--ink);transition:.15s;box-shadow:0 1px 1px rgba(40,34,20,.04);
   }
   button.btn:hover{border-color:var(--accent);color:var(--accent-d);transform:translateY(-1px)}
@@ -91,10 +92,11 @@
   .add-row{display:flex;gap:7px;margin-bottom:8px}
   .add-row input{
     flex:1;min-width:0;font-family:var(--sans);font-size:13px;padding:8px 10px;
-    border:1px solid var(--line-strong);border-radius:8px;background:var(--card);color:var(--ink);
+    border:1px solid var(--control-line);border-radius:8px;background:var(--card);color:var(--ink);
   }
   input:focus,select:focus,textarea:focus{outline:2px solid rgba(15,111,99,.35);outline-offset:1px;border-color:var(--accent)}
-  .pron-mini{font-family:var(--sans);font-size:12.5px;padding:7px 8px;border:1px solid var(--line-strong);border-radius:8px;background:var(--card);color:var(--ink-soft)}
+  button:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .pron-mini{font-family:var(--sans);font-size:12.5px;padding:7px 8px;border:1px solid var(--control-line);border-radius:8px;background:var(--card);color:var(--ink-soft)}
   .student-list{display:flex;flex-direction:column;gap:4px;margin-top:10px;flex:0 1 auto;min-height:0;overflow-y:auto}
   .student{
     display:flex;align-items:center;gap:9px;padding:9px 11px;border-radius:9px;cursor:pointer;
@@ -102,25 +104,27 @@
   }
   .student:hover{background:rgba(40,34,20,.04)}
   .student.active{background:var(--card);border-color:var(--accent);box-shadow:var(--shadow)}
-  .student .nm{font-size:14px;font-weight:600;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .student .st-mark{width:9px;height:9px;border-radius:50%;background:var(--line-strong);flex-shrink:0}
+  .student .nm{font-size:14px;font-weight:600;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    font-family:inherit;color:inherit;background:none;border:none;padding:0;text-align:left;cursor:pointer;min-width:0}
+  .student .nm:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
+  .student .st-mark{width:9px;height:9px;border-radius:50%;background:var(--control-line);flex-shrink:0}
   .student .st-mark.done{background:var(--strength)}
   .student .x{opacity:0;transition:.13s;font-size:12px}
-  .student:hover .x{opacity:1}
+  .student:hover .x,.student:focus-within .x{opacity:1}
   .empty-note{font-size:12.5px;color:var(--ink-faint);font-style:italic;padding:8px 4px;line-height:1.45}
   #rosterFilter{flex:1;min-width:0}
   .student .st-mark.attn{background:var(--growth)}
   .roster-count{font-size:11.5px;color:var(--ink-faint);margin-top:14px;border-top:1px dashed var(--line);padding-top:10px}
   .roster-issues{margin-top:10px;border:1px solid var(--growth-line);background:var(--growth-bg);border-radius:9px;padding:9px 11px}
   .roster-issues .ri-head{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--growth);margin-bottom:6px}
-  .roster-issues .ri-name{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:var(--ink);background:var(--card);border:1px solid var(--growth-line);border-radius:14px;padding:3px 9px;margin:2px 3px 2px 0;cursor:pointer;transition:.12s}
+  .roster-issues .ri-name{font-family:inherit;display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:var(--ink);background:var(--card);border:1px solid var(--growth-line);border-radius:14px;padding:3px 9px;margin:2px 3px 2px 0;cursor:pointer;transition:.12s}
   .roster-issues .ri-name:hover{border-color:var(--growth);transform:translateY(-1px)}
   .o-pos{font-size:11.5px;color:var(--ink-faint);font-variant-numeric:tabular-nums;font-weight:600}
   /* ---------- Builder panel ---------- */
   .panel{padding:24px 30px 60px;max-width:1100px}
   .stu-head{display:flex;align-items:center;gap:14px;margin-bottom:6px;flex-wrap:wrap}
   .stu-head .who{font-family:var(--serif);font-size:26px;font-weight:700}
-  .pron-select{font-family:var(--sans);font-size:12.5px;font-weight:600;padding:6px 10px;border-radius:20px;border:1px solid var(--line-strong);background:var(--card);color:var(--ink-soft);cursor:pointer}
+  .pron-select{font-family:var(--sans);font-size:12.5px;font-weight:600;padding:6px 10px;border-radius:20px;border:1px solid var(--control-line);background:var(--card);color:var(--ink-soft);cursor:pointer}
   .stu-head .meta{font-size:12px;color:var(--ink-faint);letter-spacing:.05em}
   .nostu{padding:60px 30px;text-align:center;color:var(--ink-faint)}
   .nostu .big{font-family:var(--serif);font-size:22px;color:var(--ink-soft);margin-bottom:8px}
@@ -136,11 +140,11 @@
   .sec-head .tag{font-family:var(--serif);font-size:15.5px;font-weight:700}
   .section.strength .sec-head .tag{color:var(--strength)}
   .section.growth .sec-head .tag{color:var(--growth)}
-  .section.other .sec-head .tag{color:var(--l3)}
+  .section.other .sec-head .tag{color:#126b77}   /* --l3 is 4.47:1 on this tint; darkened for AA */
   .stem-chips{display:flex;flex-wrap:wrap;gap:6px}
   .stem-chip{
     font-family:var(--sans);font-size:12.5px;font-weight:600;padding:7px 12px;border-radius:18px;
-    border:1px solid var(--line-strong);background:var(--card);color:var(--ink-soft);cursor:pointer;transition:.12s;
+    border:1px solid var(--control-line);background:var(--card);color:var(--ink-soft);cursor:pointer;transition:.12s;
   }
   .stem-chip:hover{transform:translateY(-1px);border-color:var(--l3)}
   .stem-chip.on{background:var(--l3);color:#fff;border-color:var(--l3)}
@@ -156,12 +160,12 @@
   .field{display:flex;flex-direction:column;gap:3px}
   .field label{font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--ink-faint);font-weight:700;padding-left:2px}
   select.sel{
-    font-family:var(--sans);font-size:13px;padding:8px 9px;border:1px solid var(--line-strong);
+    font-family:var(--sans);font-size:13px;padding:8px 9px;border:1px solid var(--control-line);
     border-radius:8px;background:var(--card);color:var(--ink);min-width:120px;max-width:340px;
   }
   .levels{display:flex;gap:4px}
   .lv{
-    width:30px;height:30px;border-radius:8px;border:1px solid var(--line-strong);background:var(--card);
+    width:30px;height:30px;border-radius:8px;border:1px solid var(--control-line);background:var(--card);
     font-weight:700;font-size:13px;cursor:pointer;color:var(--ink-soft);transition:.12s;
   }
   .lv:hover{transform:translateY(-1px)}
@@ -176,14 +180,14 @@
   .crow .preview.warn{border-color:var(--growth-line);background:#fcf6e9}
   .crow .custom-other{
     width:100%;min-height:54px;font-family:var(--serif);font-size:13.5px;padding:9px 12px;
-    border:1px solid var(--line-strong);border-radius:9px;background:var(--card);color:var(--ink);resize:vertical;line-height:1.5;
+    border:1px solid var(--control-line);border-radius:9px;background:var(--card);color:var(--ink);resize:vertical;line-height:1.5;
   }
   .miss{color:var(--growth);font-weight:600;font-style:italic}
   .add-comment{margin:10px 14px 4px}
   .note-box{padding:4px 18px 18px}
   .note-box textarea{
     width:100%;min-height:64px;font-family:var(--sans);font-size:13px;padding:10px 12px;resize:vertical;
-    border:1px solid var(--line-strong);border-radius:9px;background:var(--card);color:var(--ink);line-height:1.5;
+    border:1px solid var(--control-line);border-radius:9px;background:var(--card);color:var(--ink);line-height:1.5;
   }
   .note-box .lbl{font-size:11px;color:var(--ink-faint);margin:0 0 6px;display:flex;justify-content:space-between}
   /* ---------- Output ---------- */
@@ -195,7 +199,7 @@
   .output .o-head .t{font-family:var(--serif);font-weight:700;font-size:14px;color:var(--accent-d)}
   .output .o-head .stat{font-size:11.5px;color:var(--ink-faint);font-variant-numeric:tabular-nums}
   .output .o-head .tools{margin-left:auto;display:flex;gap:7px;align-items:center}
-  .bul-sel{font-size:12px;padding:5px 7px;border:1px solid var(--line-strong);border-radius:7px;background:var(--card);color:var(--ink-soft)}
+  .bul-sel{font-size:12px;padding:5px 7px;border:1px solid var(--control-line);border-radius:7px;background:var(--card);color:var(--ink-soft)}
   .o-body{padding:16px 20px;max-height:300px;overflow:auto}
   pre.comment{
     margin:0;font-family:var(--serif);font-size:14.5px;line-height:1.62;white-space:pre-wrap;color:var(--ink);
@@ -214,7 +218,7 @@
   .bank-title #subjNameInput:hover{border-color:var(--line)}
   .bank-title #subjNameInput:focus{border-color:var(--accent);background:var(--card)}
   .bank-title .bank-title-suffix{font-family:var(--serif);font-size:24px;font-weight:700;color:var(--ink)}
-  .bank-title .bank-div{font-family:var(--sans);font-size:12.5px;padding:6px 9px;border:1px solid var(--line-strong);border-radius:8px;background:var(--card);color:var(--ink-soft);width:120px}
+  .bank-title .bank-div{font-family:var(--sans);font-size:12.5px;padding:6px 9px;border:1px solid var(--control-line);border-radius:8px;background:var(--card);color:var(--ink-soft);width:120px}
   .bank-title .uses-units{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:var(--ink-soft);cursor:pointer;padding:6px 10px;border:1px solid var(--line-strong);border-radius:8px;background:var(--card)}
   .bank-title #removeSubjBtn{margin-left:auto}
   .bank-intro{font-size:13.5px;color:var(--ink-soft);max-width:760px;margin-bottom:6px;line-height:1.6}
@@ -237,17 +241,17 @@
   .bank-item{display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-bottom:1px dashed var(--line)}
   .bank-item:last-child{border-bottom:none}
   .bank-item input.tx,.bank-item textarea.tx{
-    flex:1;font-family:var(--sans);font-size:13px;padding:7px 10px;border:1px solid var(--line-strong);
+    flex:1;font-family:var(--sans);font-size:13px;padding:7px 10px;border:1px solid var(--control-line);
     border-radius:8px;background:var(--paper);color:var(--ink);line-height:1.45;
   }
   .bank-item textarea.tx{min-height:38px;resize:vertical;font-family:var(--serif);font-size:13.5px}
-  .bank-item .tag-sel{font-size:12px;padding:7px 8px;border:1px solid var(--line-strong);border-radius:8px;background:var(--card);color:var(--ink-soft)}
+  .bank-item .tag-sel{font-size:12px;padding:7px 8px;border:1px solid var(--control-line);border-radius:8px;background:var(--card);color:var(--ink-soft)}
   .bank-item.unit-hidden{opacity:.5}
   .hidden-note{font-size:12px;color:var(--ink-faint);font-style:italic;margin:6px 0 0}
   .unit-toggle{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:var(--ink-soft);cursor:pointer;white-space:nowrap;padding:6px 4px}
   .add-line{display:flex;gap:8px;margin-top:10px;align-items:center;flex-wrap:wrap}
   .add-line input,.add-line textarea,.add-line select{
-    font-family:var(--sans);font-size:13px;padding:8px 10px;border:1px solid var(--line-strong);border-radius:8px;background:var(--card);color:var(--ink);
+    font-family:var(--sans);font-size:13px;padding:8px 10px;border:1px solid var(--control-line);border-radius:8px;background:var(--card);color:var(--ink);
   }
   .add-line input.grow,.add-line textarea.grow{flex:1;min-width:160px}
   /* ---------- Help ---------- */
@@ -296,7 +300,7 @@
     <button class="tab" data-tab="help">Help</button>
   </nav>
   <div class="bank-picker">
-    <label>Bank</label>
+    <label for="subjectSel">Bank</label>
     <select id="subjectSel"></select>
     <button class="btn newbank" id="newSubjectBtn" title="Start a comment bank for another subject">+ New</button>
   </div>
@@ -320,11 +324,11 @@
     <aside class="roster">
       <h2>Class list</h2>
       <div class="add-row">
-        <input id="newFirst" placeholder="First name" autocomplete="off">
-        <input id="newLast" placeholder="Last (optional)" autocomplete="off">
+        <input id="newFirst" placeholder="First name" aria-label="First name" autocomplete="off">
+        <input id="newLast" placeholder="Last (optional)" aria-label="Last name (optional)" autocomplete="off">
       </div>
       <div class="add-row">
-        <select id="newPron" class="pron-mini" title="How to refer to this student">
+        <select id="newPron" class="pron-mini" title="How to refer to this student" aria-label="How to refer to the new student">
           <option value="name">Use name only (recommended)</option>
           <option value="she">she / her</option>
           <option value="he">he / him</option>
@@ -333,7 +337,7 @@
         <button class="btn primary sm" id="addStudent">Add</button>
       </div>
       <div class="add-row" style="margin-bottom:2px">
-        <input id="rosterFilter" placeholder="Filter students…" autocomplete="off">
+        <input id="rosterFilter" placeholder="Filter students…" aria-label="Filter students" autocomplete="off">
         <button class="btn sm" id="bulkAddBtn" title="Add many students at once by pasting a list (one per line)">Paste list</button>
       </div>
       <div class="student-list" id="studentList"></div>
@@ -1474,6 +1478,42 @@ function removeSubject(name){
   setDirty(); render(); renderBank();
 }
 
+/* ============================================================ FOCUS ============================================================ */
+/* The renderers rebuild their DOM, which would drop keyboard/screen-reader focus
+   back to <body> after every click. Controls carry a stable key (data-fkey, or
+   their id); the outermost render call notes the focused control's key and puts
+   focus back on the rebuilt control with that key. If that control is gone (a row
+   was removed, a button became disabled) it tries the "|"-separated keys in
+   data-ffb in order. A key is either an fkey value or "#elementId". */
+let renderDepth=0;
+function focusKeyOf(el){
+  if(!el || el===document.body) return null;
+  return { key: el.dataset.fkey || (el.id ? "#"+el.id : ""), fb: el.dataset.ffb || "" };
+}
+function findFocusTarget(key){
+  if(!key) return null;
+  if(key.charAt(0)==="#") return document.getElementById(key.slice(1));
+  return document.querySelector('[data-fkey="'+(window.CSS&&CSS.escape?CSS.escape(key):key)+'"]');
+}
+function restoreFocus(saved){
+  if(!saved) return;
+  const cur=document.activeElement;
+  if(cur && cur!==document.body && cur.isConnected) return;   // focus survived the rebuild
+  const keys=[saved.key].concat(saved.fb ? saved.fb.split("|") : []);
+  for(const k of keys){
+    const el=findFocusTarget(k);
+    if(el && !el.disabled && el.offsetParent!==null){ el.focus(); return; }
+  }
+}
+function keepFocus(fn){
+  return function(){
+    if(renderDepth++){ try{ return fn.apply(this, arguments); } finally{ renderDepth--; } }
+    const saved=focusKeyOf(document.activeElement);
+    try{ return fn.apply(this, arguments); }
+    finally{ renderDepth--; restoreFocus(saved); }
+  };
+}
+
 /* ============================================================ RENDER: WRITE ============================================================ */
 function render(){ renderSubjectPicker(); updateResetBtn(); renderRoster(); renderBuilder(); }
 
@@ -1511,6 +1551,10 @@ function renderRoster(){
     list.innerHTML = '<div class="empty-note">No students yet. Add a few names above to begin, paste a whole class with <b>Paste list</b>, or Import a data file you saved earlier.</div>';
   }
   let shown=0;
+  const visible = state.students.filter(stu=>{
+    const fullName = (properName(stu.first)+" "+stu.last).trim() || "(unnamed)";
+    return !q || fullName.toLowerCase().includes(q);
+  });
   state.students.forEach(stu=>{
     const fullName = (properName(stu.first)+" "+stu.last).trim() || "(unnamed)";
     if(q && !fullName.toLowerCase().includes(q)) return;
@@ -1521,9 +1565,17 @@ function renderRoster(){
     row.dataset.id = stu.id;
     row.innerHTML =
       '<span class="st-mark'+(studentHasContent(stu)?" done":"")+(issues.length?" attn":"")+'" title="'+(issues.length?"Needs attention":(studentHasContent(stu)?"Started":"Not started"))+'"></span>'+
-      '<span class="nm"></span>'+
-      '<button class="btn danger sm x" title="Remove">✕</button>';
-    row.querySelector(".nm").textContent = fullName;
+      '<button type="button" class="nm"></button>'+
+      '<button type="button" class="btn danger sm x" title="Remove">✕</button>';
+    const nmBtn = row.querySelector(".nm");
+    nmBtn.textContent = fullName;
+    nmBtn.dataset.fkey = "stu:"+stu.id;
+    if(stu.id===state.activeId) nmBtn.setAttribute("aria-current","true");
+    const xBtn = row.querySelector(".x");
+    xBtn.setAttribute("aria-label","Remove "+fullName);
+    // after a removal, focus moves to the neighbouring student (or the name box when the list empties)
+    const vi = visible.indexOf(stu), nb = visible[vi+1] || visible[vi-1];
+    xBtn.dataset.ffb = (nb ? "stu:"+nb.id+"|" : "") + "#newFirst";
     row.addEventListener("click", e=>{ if(e.target.closest(".x")) return; state.activeId=stu.id; render(); });
     row.querySelector(".x").addEventListener("click", e=>{
       e.stopPropagation();
@@ -1554,9 +1606,12 @@ function renderRosterIssues(){
   head.textContent="Needs attention ("+flagged.length+")";
   box.innerHTML=""; box.appendChild(head);
   flagged.forEach(stu=>{
-    const chip=document.createElement("span"); chip.className="ri-name";
-    chip.textContent=(properName(stu.first)+" "+stu.last).trim()||"(unnamed)";
+    const chip=document.createElement("button"); chip.type="button"; chip.className="ri-name";
+    const nm=(properName(stu.first)+" "+stu.last).trim()||"(unnamed)";
+    chip.textContent=nm;
     chip.title=studentLineIssues(stu).join(" \u00b7 ");
+    chip.setAttribute("aria-label", nm+" \u2014 needs attention: "+chip.title);
+    chip.dataset.fkey="attn:"+stu.id; chip.dataset.ffb="stu:"+stu.id;   // once fixed, the chip goes; land on the student instead
     chip.addEventListener("click", ()=>{ state.activeId=stu.id; render(); });
     box.appendChild(chip);
   });
@@ -1581,7 +1636,7 @@ function renderBuilder(){
   head.className = "stu-head";
   head.innerHTML =
     '<span class="who">'+esc((properName(stu.first)+" "+stu.last).trim()||"(unnamed)")+'</span>'+
-    '<select class="pron-select" id="pronEdit">'+
+    '<select class="pron-select" id="pronEdit" aria-label="How to refer to '+esc((properName(stu.first)+" "+stu.last).trim()||"this student")+'">'+
       '<option value="name"'+(stu.pronoun==="name"?" selected":"")+'>name only</option>'+
       '<option value="she"'+(stu.pronoun==="she"?" selected":"")+'>she / her</option>'+
       '<option value="he"'+(stu.pronoun==="he"?" selected":"")+'>he / him</option>'+
@@ -1605,7 +1660,7 @@ function renderBuilder(){
     '<div class="sec-head"><span class="tag" style="color:var(--ink-soft)">Additional note</span>'+
     '<span class="hint">optional — appended to the end (e.g. an individual-plan goal or a holistic remark)</span></div>'+
     '<div class="note-box"><div class="lbl"><span>You can use {name} and {their} here.</span></div>'+
-    '<textarea id="noteBox" placeholder="Anything custom for this student…"></textarea></div>';
+    '<textarea id="noteBox" aria-label="Additional note" placeholder="Anything custom for this student…"></textarea></div>';
   root.appendChild(noteSec);
   const nb = noteSec.querySelector("#noteBox");
   nb.value = W(stu).note || "";
@@ -1640,13 +1695,13 @@ function buildSection(kind, stu){
     '<div class="sec-head"><span class="tag">'+title+'</span><span class="hint">'+hint+'</span>'+
     '<span class="count">'+arr.length+'</span></div>'+
     '<div class="rows"></div>'+
-    '<div class="add-comment"><button class="btn sm">+ Add '+(isS?"strength":"growth")+'</button></div>';
+    '<div class="add-comment"><button type="button" class="btn sm" data-fkey="add:'+kind+'">+ Add '+(isS?"strength":"growth")+'</button></div>';
   const rowsEl = sec.querySelector(".rows");
   if(!arr.length){
     rowsEl.innerHTML = '<div class="empty-note">None yet.</div>';
   }
   arr.forEach(item=> rowsEl.appendChild(isS ? strengthRow(stu,item) : growthRow(stu,item)));
-  sec.querySelector(".add-comment button").addEventListener("click", ()=>{ isS?newStrength():newGrowth(); renderBuilder(); });
+  sec.querySelector(".add-comment button").addEventListener("click", ()=>{ isS?newStrength():newGrowth(); renderBuilder(); focusNewRow(isS?W(stu).strengths:W(stu).growths); });
   return sec;
 }
 
@@ -1660,20 +1715,28 @@ function buildOtherSection(stu){
     '<span class="hint">NATR · NER · EAL — standalone indicator statements</span>'+
     '<span class="count">'+arr.length+'</span></div>'+
     '<div class="rows"></div>'+
-    '<div class="add-comment"><button class="btn sm">+ Add other comment</button></div>';
+    '<div class="add-comment"><button type="button" class="btn sm" data-fkey="add:other">+ Add other comment</button></div>';
   const rowsEl = sec.querySelector(".rows");
   if(!arr.length){ rowsEl.innerHTML = '<div class="empty-note">None yet.</div>'; }
   arr.forEach(item=> rowsEl.appendChild(otherRow(stu,item)));
-  sec.querySelector(".add-comment button").addEventListener("click", ()=>{ newOther(); renderBuilder(); });
+  sec.querySelector(".add-comment button").addEventListener("click", ()=>{ newOther(); renderBuilder(); focusNewRow(W(stu).others); });
   return sec;
 }
 
-function stemChips(selected, onToggle){
+/* Put focus on the first control of the row just added (its key starts with the row id). */
+function focusNewRow(arr){
+  const last=arr[arr.length-1]; if(!last) return;
+  const el=document.querySelector('#builder [data-fkey^="'+last.id+':"]');
+  if(el) el.focus();
+}
+function stemChips(selected, onToggle, keyBase){
   const wrap=document.createElement("div"); wrap.className="stem-chips";
   B().stems.forEach(st=>{
     const on = selected.includes(st.id);
-    const b=document.createElement("button");
+    const b=document.createElement("button"); b.type="button";
     b.className="stem-chip"+(on?" on":""); b.textContent=st.label;
+    b.setAttribute("aria-pressed", on?"true":"false");
+    if(keyBase) b.dataset.fkey=keyBase+":chip:"+st.id;
     b.addEventListener("click", ()=>onToggle(st.id));
     wrap.appendChild(b);
   });
@@ -1687,7 +1750,7 @@ function otherRow(stu, o){
   if(o.custom==null) o.custom="";
 
   // type dropdown (presets + "write my own")
-  const typeSel=document.createElement("select"); typeSel.className="sel"; typeSel.style.maxWidth="320px";
+  const typeSel=document.createElement("select"); typeSel.className="sel"; typeSel.style.maxWidth="320px"; typeSel.dataset.fkey=o.id+":type";
   typeSel.innerHTML = state.otherComments.map(t=>'<option value="'+t.id+'"'+(t.id===o.templateId?" selected":"")+'>'+esc(t.label)+'</option>').join("")
     + '<option value="__custom__"'+(o.templateId==="__custom__"?" selected":"")+'>✎ Write my own…</option>';
   typeSel.addEventListener("change", e=>{
@@ -1707,12 +1770,12 @@ function otherRow(stu, o){
       if(o.stems.includes(id)) o.stems=o.stems.filter(x=>x!==id);
       else o.stems.push(id);
       setDirty(); renderBuilder();
-    });
+    }, o.id);
     const lbl = isCustom ? "Stem(s) — used only if you type {stems}" : "Stem(s) — pick one or more";
     controls.appendChild(field(lbl, chips));
   }
 
-  const del=document.createElement("button"); del.className="btn danger sm"; del.textContent="Remove";
+  const del=removeBtn(o.id, "other comment", "add:other");
   del.addEventListener("click", ()=>{ W(stu).others=W(stu).others.filter(x=>x.id!==o.id); setDirty(); renderBuilder(); });
   const delWrap=document.createElement("div"); delWrap.className="field"; delWrap.appendChild(document.createElement("label")); delWrap.appendChild(del);
   controls.appendChild(delWrap);
@@ -1723,6 +1786,7 @@ function otherRow(stu, o){
     const wrap=document.createElement("div"); wrap.className="field"; wrap.style.marginTop="4px";
     const lab=document.createElement("label"); lab.textContent="Your comment — you can use {name}, {their}, {stems}";
     const ta=document.createElement("textarea"); ta.className="custom-other"; ta.value=o.custom||"";
+    ta.id=uid("fld"); lab.htmlFor=ta.id; ta.dataset.fkey=o.id+":custom";
     ta.placeholder="Write your own comment for this student…";
     ta.addEventListener("input", e=>{ o.custom=e.target.value; dirty=true; document.getElementById("dirtyFlag").classList.add("show"); updateRowPreview(); });
     wrap.append(lab, ta); row.appendChild(wrap);
@@ -1744,35 +1808,47 @@ function fillOtherPreview(prev, stu, o){
   } else prev.classList.remove("warn");
 }
 
-function levelChips(curr, onPick){
+function levelChips(curr, onPick, keyBase){
   const wrap = document.createElement("div");
   wrap.className = "levels";
   ["4","3","2","1"].forEach(l=>{
-    const b=document.createElement("button");
+    const b=document.createElement("button"); b.type="button";
     b.className="lv"+(l===curr?" on":""); b.dataset.l=l; b.textContent=l; b.title="Level "+l;
+    b.setAttribute("aria-label","Level "+l); b.setAttribute("aria-pressed", l===curr?"true":"false");
+    if(keyBase) b.dataset.fkey=keyBase+":lv"+l;
     b.addEventListener("click", ()=>onPick(l));
     wrap.appendChild(b);
   });
   return wrap;
 }
+/* A labelled control. A form control gets <label for>; a group of buttons (level
+   or stem chips) becomes role="group" named by the label. */
 function field(labelText, controlEl){
   const f=document.createElement("div"); f.className="field";
   const l=document.createElement("label"); l.textContent=labelText;
+  const id=uid("fld");
+  if(/^(SELECT|INPUT|TEXTAREA)$/.test(controlEl.tagName)){
+    controlEl.id=controlEl.id||id; l.htmlFor=controlEl.id;
+  } else {
+    l.id=id; controlEl.setAttribute("role","group"); controlEl.setAttribute("aria-labelledby",id);
+  }
   f.appendChild(l); f.appendChild(controlEl); return f;
 }
+/* Give a control an accessible name (for controls with no visible label). */
+function named(el, label){ el.setAttribute("aria-label", label); return el; }
 
 function strengthRow(stu, s){
   const row=document.createElement("div"); row.className="crow";
   const controls=document.createElement("div"); controls.className="controls";
 
   // proficiency level + descriptor
-  const lvls = levelChips(s.level, l=>{ s.level=l; if(!B().descriptors[l].includes(s.desc)) s.desc=B().descriptors[l][0]; setDirty(); renderBuilder(); });
-  const descSel=document.createElement("select"); descSel.className="sel"; descSel.style.minWidth="130px";
+  const lvls = levelChips(s.level, l=>{ s.level=l; if(!B().descriptors[l].includes(s.desc)) s.desc=B().descriptors[l][0]; setDirty(); renderBuilder(); }, s.id);
+  const descSel=document.createElement("select"); descSel.className="sel"; descSel.style.minWidth="130px"; descSel.dataset.fkey=s.id+":desc";
   descSel.innerHTML = B().descriptors[s.level].map(d=>'<option'+(d===s.desc?" selected":"")+'>'+esc(d)+'</option>').join("");
   descSel.addEventListener("change", e=>{ s.desc=e.target.value; setDirty(); updateRowPreview(); });
 
   // stem
-  const stemSel=document.createElement("select"); stemSel.className="sel";
+  const stemSel=document.createElement("select"); stemSel.className="sel"; stemSel.dataset.fkey=s.id+":stem";
   stemSel.innerHTML = optionList(B().stems, s.stemId, o=>o.label);
   stemSel.addEventListener("change", e=>{
     s.stemId=e.target.value; s.taskId="";
@@ -1782,7 +1858,7 @@ function strengthRow(stu, s){
   });
 
   // evidence (tasks for this stem; grouped by unit only when the bank uses units)
-  const taskSel=document.createElement("select"); taskSel.className="sel"; taskSel.style.maxWidth="360px";
+  const taskSel=document.createElement("select"); taskSel.className="sel"; taskSel.style.maxWidth="360px"; taskSel.dataset.fkey=s.id+":task";
   taskSel.appendChild(new Option("— choose evidence —",""));
   if(B().usesUnits){
     B().units.forEach(u=>{
@@ -1806,7 +1882,7 @@ function strengthRow(stu, s){
   let asgSel=null;
   const stemAssignments = (B().assignments||[]).filter(a=>!a.stemId || a.stemId===s.stemId);
   if(stemAssignments.length){
-    asgSel=document.createElement("select"); asgSel.className="sel"; asgSel.style.maxWidth="260px";
+    asgSel=document.createElement("select"); asgSel.className="sel"; asgSel.style.maxWidth="260px"; asgSel.dataset.fkey=s.id+":asg";
     asgSel.appendChild(new Option("— no assignment —",""));
     stemAssignments.forEach(a=>{ const o=new Option(a.text.trim(), a.id); if(a.id===s.assignmentId)o.selected=true; asgSel.appendChild(o); });
     if(s.assignmentId && !byId(stemAssignments,s.assignmentId)) s.assignmentId="";
@@ -1816,7 +1892,7 @@ function strengthRow(stu, s){
     s.assignmentId="";   // no assignments available for this stem
   }
 
-  const del=document.createElement("button"); del.className="btn danger sm"; del.textContent="Remove";
+  const del=removeBtn(s.id, "strength", "add:strength");
   del.addEventListener("click", ()=>{ W(stu).strengths=W(stu).strengths.filter(x=>x.id!==s.id); setDirty(); renderBuilder(); });
 
   controls.appendChild(field("Level", lvls));
@@ -1838,12 +1914,12 @@ function growthRow(stu, g){
   const row=document.createElement("div"); row.className="crow";
   const controls=document.createElement("div"); controls.className="controls";
 
-  const lvls = levelChips(g.level, l=>{ g.level=l; if(!B().descriptors[l].includes(g.desc)) g.desc=B().descriptors[l][0]; setDirty(); renderBuilder(); });
-  const descSel=document.createElement("select"); descSel.className="sel"; descSel.style.minWidth="130px";
+  const lvls = levelChips(g.level, l=>{ g.level=l; if(!B().descriptors[l].includes(g.desc)) g.desc=B().descriptors[l][0]; setDirty(); renderBuilder(); }, g.id);
+  const descSel=document.createElement("select"); descSel.className="sel"; descSel.style.minWidth="130px"; descSel.dataset.fkey=g.id+":desc";
   descSel.innerHTML = B().descriptors[g.level].map(d=>'<option'+(d===g.desc?" selected":"")+'>'+esc(d)+'</option>').join("");
   descSel.addEventListener("change", e=>{ g.desc=e.target.value; setDirty(); updateRowPreview(); });
 
-  const stemSel=document.createElement("select"); stemSel.className="sel";
+  const stemSel=document.createElement("select"); stemSel.className="sel"; stemSel.dataset.fkey=g.id+":stem";
   stemSel.innerHTML = optionList(B().stems, g.stemId, o=>o.label);
   stemSel.addEventListener("change", e=>{
     g.stemId=e.target.value;
@@ -1852,19 +1928,19 @@ function growthRow(stu, g){
     setDirty(); renderBuilder();
   });
 
-  const actSel=document.createElement("select"); actSel.className="sel"; actSel.style.maxWidth="340px";
+  const actSel=document.createElement("select"); actSel.className="sel"; actSel.style.maxWidth="340px"; actSel.dataset.fkey=g.id+":act";
   actSel.appendChild(new Option("— choose focus —",""));
   B().actions.filter(a=>!a.stemId || a.stemId===g.stemId).forEach(a=>{ const o=new Option(shorten(stripTok(a.text)), a.id); if(a.id===g.actionId)o.selected=true; actSel.appendChild(o); });
   actSel.value = g.actionId || "";
   actSel.addEventListener("change", e=>{ g.actionId=e.target.value; setDirty(); updateRowPreview(); });
 
-  const stepSel=document.createElement("select"); stepSel.className="sel"; stepSel.style.maxWidth="300px";
+  const stepSel=document.createElement("select"); stepSel.className="sel"; stepSel.style.maxWidth="300px"; stepSel.dataset.fkey=g.id+":step";
   stepSel.appendChild(new Option("— choose goal —",""));
   B().nextSteps.filter(n=>!n.stemId || n.stemId===g.stemId).forEach(n=>{ const o=new Option(shorten(stripTok(n.text)), n.id); if(n.id===g.stepId)o.selected=true; stepSel.appendChild(o); });
   stepSel.value = g.stepId || "";
   stepSel.addEventListener("change", e=>{ g.stepId=e.target.value; setDirty(); updateRowPreview(); });
 
-  const del=document.createElement("button"); del.className="btn danger sm"; del.textContent="Remove";
+  const del=removeBtn(g.id, "growth", "add:growth");
   del.addEventListener("click", ()=>{ W(stu).growths=W(stu).growths.filter(x=>x.id!==g.id); setDirty(); renderBuilder(); });
 
   controls.appendChild(field("Level", lvls));
@@ -1882,6 +1958,12 @@ function growthRow(stu, g){
   return row;
 }
 
+/* A row's Remove button. After removal, focus goes to the section's Add button. */
+function removeBtn(rowId, what, addKey){
+  const b=document.createElement("button"); b.type="button"; b.className="btn danger sm"; b.textContent="Remove";
+  b.setAttribute("aria-label","Remove this "+what); b.dataset.fkey=rowId+":del"; b.dataset.ffb=addKey;
+  return b;
+}
 function fillStrengthPreview(prev, stu, s){
   prev.textContent = buildStrength(stu,s);
   if(!s.taskId){ prev.classList.add("warn"); prev.innerHTML = esc(buildStrength(stu,s))+' <span class="miss">— add evidence to complete this line</span>'; }
@@ -1910,10 +1992,10 @@ function renderOutputShell(){
     '<div class="o-head"><span class="t">Finished comment</span><span class="stat" id="oStat"></span>'+
     '<span class="tools">'+
       '<span class="copied" id="copiedMsg">Copied ✓</span>'+
-      '<button class="btn sm" id="prevStuBtn" title="Previous student">‹ Prev</button>'+
+      '<button class="btn sm" id="prevStuBtn" title="Previous student" aria-label="Previous student" data-ffb="#nextStuBtn">‹ Prev</button>'+
       '<span class="o-pos" id="oPos"></span>'+
-      '<button class="btn sm" id="nextStuBtn" title="Next student">Next ›</button>'+
-      '<select class="bul-sel" id="bulSel" title="Bullet style">'+
+      '<button class="btn sm" id="nextStuBtn" title="Next student" aria-label="Next student" data-ffb="#prevStuBtn">Next ›</button>'+
+      '<select class="bul-sel" id="bulSel" title="Bullet style" aria-label="Bullet style">'+
         '<option value="• ">•  bullet</option><option value="- ">-  dash</option>'+
         '<option value="\u2013 ">\u2013  en-dash</option><option value="">no bullet</option>'+
       '</select>'+
@@ -1997,7 +2079,7 @@ function renderBankInner(){
   const w=document.getElementById("bankWrap");
   w.innerHTML =
     '<div class="bank-title">'+
-      '<input id="subjNameInput" value="'+esc(state.meta.activeSubject)+'" title="Rename this comment bank">'+
+      '<input id="subjNameInput" value="'+esc(state.meta.activeSubject)+'" title="Rename this comment bank" aria-label="Bank name">'+
       '<span class="bank-title-suffix">Comment Bank</span>'+
       '<label class="uses-units" title="Tick if this subject organizes evidence into units (e.g. Science)"><input type="checkbox" id="usesUnitsChk"'+(B().usesUnits?" checked":"")+'> uses units</label>'+
       (B().usesUnits ? '<label class="uses-units" title="If off, the unit name only organizes your criteria and is not printed in the comment"><input type="checkbox" id="unitInCommentChk"'+(B().unitsInComment!==false?" checked":"")+'> show unit in comment</label>' : '')+
@@ -2038,14 +2120,14 @@ function renderBankInner(){
   w.appendChild(acc("Stems", B().stems.length, body=>{
     B().stems.forEach(st=>{
       const it=bankItem();
-      const lab=mkInput(st.label,"tx",v=>{st.label=v;setDirty();renderBuilder();}); lab.style.flex="0 0 150px";
-      const prep=mkTextarea(st.prep,"tx",v=>{st.prep=v;setDirty();updateRowPreview();});
-      const del=mkDel(()=>{ if(confirm("Delete this stem and its linked evidence/actions?")){ removeStem(st.id); renderBank(); render(); }});
+      const lab=mkInput(st.label,"tx",v=>{st.label=v;setDirty();renderBuilder();},"Stem name"); lab.style.flex="0 0 150px";
+      const prep=mkTextarea(st.prep,"tx",v=>{st.prep=v;setDirty();updateRowPreview();},"Wording for the "+st.label+" stem");
+      const del=mkDel(()=>{ if(confirm("Delete this stem and its linked evidence/actions?")){ removeStem(st.id); renderBank(); render(); }},"Delete the "+st.label+" stem");
       it.append(lab,prep,del); body.appendChild(it);
     });
     const add=document.createElement("div"); add.className="add-line";
-    const la=document.createElement("input"); la.placeholder="stem name, e.g. Reading"; la.style.flex="0 0 150px";
-    const pr=document.createElement("input"); pr.className="grow"; pr.placeholder='wording after \u201cdemonstrates \u2026\u201d, e.g. in reading to explore and understand.';
+    const la=named(document.createElement("input"),"New stem name"); la.placeholder="stem name, e.g. Reading"; la.style.flex="0 0 150px";
+    const pr=named(document.createElement("input"),"New stem wording"); pr.className="grow"; pr.placeholder='wording after \u201cdemonstrates \u2026\u201d, e.g. in reading to explore and understand.';
     const btn=document.createElement("button"); btn.className="btn primary sm"; btn.textContent="Add stem";
     const addStem=()=>{ const label=la.value.trim(); if(!label) return; let p=pr.value.trim(); if(p && !/[.!?]$/.test(p)) p+="."; if(!p) p="in this area of learning."; B().stems.push({id:uid("st"), label, prep:p}); setDirty(); renderBank(); render(); };
     btn.addEventListener("click", addStem);
@@ -2061,12 +2143,12 @@ function renderBankInner(){
       g.innerHTML='<div class="gh"><span class="lvtag" style="background:'+colv.trim()+'">'+l+'</span> Level '+l+' words</div>';
       B().descriptors[l].forEach((d,i)=>{
         const it=bankItem();
-        const inp=mkInput(d,"tx",v=>{ B().descriptors[l][i]=v.trim(); setDirty(); });
-        const del=mkDel(()=>{ B().descriptors[l].splice(i,1); setDirty(); renderBank(); });
+        const inp=mkInput(d,"tx",v=>{ B().descriptors[l][i]=v.trim(); setDirty(); },"Level "+l+" word");
+        const del=mkDel(()=>{ B().descriptors[l].splice(i,1); setDirty(); renderBank(); },"Delete level "+l+" word \u201c"+d+"\u201d");
         it.append(inp,del); g.appendChild(it);
       });
       const add=document.createElement("div"); add.className="add-line";
-      const ni=document.createElement("input"); ni.placeholder="new level "+l+" word"; ni.className="grow";
+      const ni=named(document.createElement("input"),"New level "+l+" word"); ni.placeholder="new level "+l+" word"; ni.className="grow";
       const nb=document.createElement("button"); nb.className="btn primary sm"; nb.textContent="Add";
       nb.addEventListener("click",()=>{ if(ni.value.trim()){ B().descriptors[l].push(ni.value.trim()); setDirty(); renderBank(); }});
       add.append(ni,nb); g.appendChild(add);
@@ -2081,17 +2163,18 @@ function renderBankInner(){
         const it=bankItem();
         if(u.hidden) it.classList.add("unit-hidden");
         const tg=document.createElement("label"); tg.className="unit-toggle"; tg.title="Untick to hide this unit and all its evidence from the pickers";
-        const tgc=document.createElement("input"); tgc.type="checkbox"; tgc.checked=!u.hidden;
+        const tgc=document.createElement("input"); tgc.type="checkbox"; tgc.checked=!u.hidden; tgc.dataset.fkey="unitshow:"+u.id;
+        tgc.setAttribute("aria-label","Show the "+u.label+" unit");
         tgc.addEventListener("change",()=>{ u.hidden=!tgc.checked; setDirty(); renderBank(); renderBuilder(); });
         tg.append(tgc,document.createTextNode("Show"));
-        const lab=mkInput(u.label,"tx",v=>{u.label=v;setDirty();renderBuilder();}); lab.style.flex="0 0 200px";
-        const ctx=mkInput(u.context,"tx",v=>{u.context=v;setDirty();updateRowPreview();}); ctx.placeholder="phrase, e.g. our chemistry unit";
-        const del=mkDel(()=>{ if(confirm("Delete this unit and its evidence tasks?")){ removeUnit(u.id); renderBank(); render(); }});
+        const lab=mkInput(u.label,"tx",v=>{u.label=v;setDirty();renderBuilder();},"Unit name"); lab.style.flex="0 0 200px";
+        const ctx=mkInput(u.context,"tx",v=>{u.context=v;setDirty();updateRowPreview();},"Phrase for the "+u.label+" unit in comments"); ctx.placeholder="phrase, e.g. our chemistry unit";
+        const del=mkDel(()=>{ if(confirm("Delete this unit and its evidence tasks?")){ removeUnit(u.id); renderBank(); render(); }},"Delete the "+u.label+" unit");
         it.append(tg,lab,ctx,del); body.appendChild(it);
       });
       const add=document.createElement("div"); add.className="add-line";
-      const a=document.createElement("input"); a.placeholder="unit name"; a.style.flex="0 0 200px";
-      const b=document.createElement("input"); b.placeholder="context phrase (our ___ unit)"; b.className="grow";
+      const a=named(document.createElement("input"),"New unit name"); a.placeholder="unit name"; a.style.flex="0 0 200px";
+      const b=named(document.createElement("input"),"New unit phrase"); b.placeholder="context phrase (our ___ unit)"; b.className="grow";
       const btn=document.createElement("button"); btn.className="btn primary sm"; btn.textContent="Add unit";
       btn.addEventListener("click",()=>{ if(a.value.trim()){ B().units.push({id:uid("un"),label:a.value.trim(),context:b.value.trim()||("our "+a.value.trim().toLowerCase()+" unit")}); setDirty(); renderBank(); }});
       add.append(a,b,btn); body.appendChild(add);
@@ -2121,9 +2204,9 @@ function renderBankInner(){
         if(taskHidden(t)){ const u=byId(B().units,t.unitId); hiddenByUnit.set(u.label,(hiddenByUnit.get(u.label)||0)+1); return; }
         if(B().leveledEvidence){ g.appendChild(leveledTaskItem(t)); return; }
         const it=bankItem();
-        if(B().usesUnits){ const usel=mkUnitSelect(t.unitId, v=>{t.unitId=v;setDirty();renderBank();render();}); it.append(usel); }
-        const txt=mkTextarea(t.text,"tx",v=>{t.text=v;setDirty();render();});
-        const del=mkDel(()=>{ B().tasks=B().tasks.filter(x=>x.id!==t.id); setDirty(); renderBank(); render(); });
+        if(B().usesUnits){ const usel=mkUnitSelect(t.unitId, v=>{t.unitId=v;setDirty();renderBank();render();}, "Unit for this "+st.label+" evidence"); usel.dataset.fkey="taskunit:"+t.id; it.append(usel); }
+        const txt=mkTextarea(t.text,"tx",v=>{t.text=v;setDirty();render();},st.label+" evidence");
+        const del=mkDel(()=>{ B().tasks=B().tasks.filter(x=>x.id!==t.id); setDirty(); renderBank(); render(); },"Delete this "+st.label+" evidence");
         it.append(txt,del); g.appendChild(it);
       });
       if(hiddenByUnit.size){
@@ -2133,8 +2216,8 @@ function renderBankInner(){
       }
       const add=document.createElement("div"); add.className="add-line";
       let usel=null;
-      if(B().usesUnits && !B().leveledEvidence){ usel=mkUnitSelect((B().units.find(u=>!u.hidden)||B().units[0])?.id||"", ()=>{}); add.append(usel); }
-      const ti=document.createElement("textarea"); ti.className="grow";
+      if(B().usesUnits && !B().leveledEvidence){ usel=mkUnitSelect((B().units.find(u=>!u.hidden)||B().units[0])?.id||"", ()=>{}, "Unit for new "+st.label+" evidence"); add.append(usel); }
+      const ti=named(document.createElement("textarea"),"New "+st.label+" evidence"); ti.className="grow";
       ti.placeholder = B().leveledEvidence ? 'base wording — seeds all four levels, then refine each, e.g. "successfully …"' : 'what the student did, e.g. "completed a lab on…" — you can use {their}';
       const btn=document.createElement("button"); btn.className="btn primary sm"; btn.textContent="Add";
       btn.addEventListener("click",()=>{ if(ti.value.trim()){ const base=ti.value.trim(); const t={id:uid("t"),stemId:st.id,unitId:usel?usel.value:"",text:base}; if(B().leveledEvidence) t.byLevel=seedByLevel(base); B().tasks.push(t); setDirty(); renderBank(); render(); }});
@@ -2150,10 +2233,11 @@ function renderBankInner(){
     const connWrap=document.createElement("div"); connWrap.className="bank-item";
     const cl=document.createElement("label"); cl.textContent="Lead-in phrase"; cl.style.cssText="font-size:12px;color:var(--ink-soft);flex:0 0 110px";
     const ci=mkInput(conn,"tx",v=>{ B().assignmentConnector=v.trim()||"This was observed in {a}"; setDirty(); renderBuilder(); }); ci.className="grow";
+    ci.id="asgConnInput"; cl.htmlFor=ci.id;
     connWrap.append(cl,ci); body.appendChild(connWrap);
     const g=document.createElement("div"); g.className="bank-group"; g.innerHTML='<div class="gh">Assignment names</div>';
-    const mkScopeSel=(selId,onChange)=>{
-      const s=document.createElement("select"); s.className="tag-sel"; s.style.maxWidth="170px";
+    const mkScopeSel=(selId,onChange,label)=>{
+      const s=named(document.createElement("select"),label); s.className="tag-sel"; s.style.maxWidth="170px";
       s.appendChild(new Option("— all stems —",""));
       B().stems.forEach(st=>{ const o=new Option(st.label, st.id); if(st.id===(selId||""))o.selected=true; s.appendChild(o); });
       s.value=selId||"";
@@ -2162,15 +2246,15 @@ function renderBankInner(){
     };
     (B().assignments||[]).forEach(a=>{
       const it=bankItem();
-      const scope=mkScopeSel(a.stemId, v=>{ a.stemId=v||""; setDirty(); renderBuilder(); });
-      const txt=mkInput(a.text,"tx",v=>{a.text=v;setDirty();updateRowPreview();}); txt.className="grow";
-      const del=mkDel(()=>{ removeAssignment(a.id); renderBank(); render(); });
+      const scope=mkScopeSel(a.stemId, v=>{ a.stemId=v||""; setDirty(); renderBuilder(); }, "Stem for "+a.text);
+      const txt=mkInput(a.text,"tx",v=>{a.text=v;setDirty();updateRowPreview();},"Assignment name"); txt.className="grow";
+      const del=mkDel(()=>{ removeAssignment(a.id); renderBank(); render(); },"Delete assignment "+a.text);
       it.append(scope,txt,del); g.appendChild(it);
     });
     const add=document.createElement("div"); add.className="add-line";
     let addScopeVal="";
-    const addScope=mkScopeSel("", v=>{ addScopeVal=v||""; });
-    const ti=document.createElement("input"); ti.placeholder='assignment name, e.g. "the In-Class Essay"'; ti.className="grow";
+    const addScope=mkScopeSel("", v=>{ addScopeVal=v||""; }, "Stem for the new assignment");
+    const ti=named(document.createElement("input"),"New assignment name"); ti.placeholder='assignment name, e.g. "the In-Class Essay"'; ti.className="grow";
     const btn=document.createElement("button"); btn.className="btn primary sm"; btn.textContent="Add";
     btn.addEventListener("click",()=>{ if(ti.value.trim()){ if(!B().assignments)B().assignments=[]; B().assignments.push({id:uid("asg"),text:ti.value.trim(),stemId:addScopeVal}); setDirty(); renderBank(); render(); }});
     add.append(addScope,ti,btn); g.appendChild(add);
@@ -2179,12 +2263,12 @@ function renderBankInner(){
 
   // Growth actions
   w.appendChild(acc("Growth — next-step focus", B().actions.length, body=>{
-    growthListEditor(body, "actions", "a", 'e.g. "to engage fully with … topics"');
+    growthListEditor(body, "actions", "a", 'e.g. "to engage fully with … topics"', "next-step focus");
   }));
 
   // Growth goals (next steps)
   w.appendChild(acc("Growth — goals", B().nextSteps.length, body=>{
-    growthListEditor(body, "nextSteps", "n", 'e.g. "to deepen {their} understanding of these concepts."');
+    growthListEditor(body, "nextSteps", "n", 'e.g. "to deepen {their} understanding of these concepts."', "goal");
   }));
 
   // Default picks for newly-added strength / growth rows
@@ -2195,7 +2279,7 @@ function renderBankInner(){
     body.insertAdjacentHTML("beforeend", '<p style="font-size:12.5px;color:var(--ink-faint);margin:4px 0 4px;line-height:1.5">Standalone indicator statements, <b>shared across every subject bank</b>. {stems} fills in with whichever subject\u2019s stems you tick. Tick <b>uses stem(s)</b> if the wording includes {stems}.</p>');
     state.otherComments.forEach(oc=>{
       const g=document.createElement("div"); g.className="bank-group";
-      const lab=mkInput(oc.label,"tx",v=>{oc.label=v;setDirty();renderBuilder();});
+      const lab=mkInput(oc.label,"tx",v=>{oc.label=v;setDirty();renderBuilder();},"Other comment label");
       const head=document.createElement("div"); head.className="gh"; head.style.textTransform="none"; head.style.fontSize="13px";
       head.appendChild(lab);
       // uses-stems toggle
@@ -2204,21 +2288,22 @@ function renderBankInner(){
       cb.addEventListener("change",()=>{ oc.usesStems=cb.checked; setDirty(); renderBuilder(); });
       tog.append(cb, document.createTextNode("uses stem(s)"));
       head.appendChild(tog);
-      const del=mkDel(()=>{ if(confirm("Delete this other-comment type?")){ removeOther(oc.id); renderBank(); render(); }});
+      const del=mkDel(()=>{ if(confirm("Delete this other-comment type?")){ removeOther(oc.id); renderBank(); render(); }},"Delete other comment "+oc.label);
       head.appendChild(del);
       g.appendChild(head);
       const it=bankItem();
-      const txt=mkTextarea(oc.text,"tx",v=>{oc.text=v;setDirty();render();}); txt.style.minHeight="60px";
+      const txt=mkTextarea(oc.text,"tx",v=>{oc.text=v;setDirty();render();},"Wording for "+oc.label); txt.style.minHeight="60px";
       it.append(txt); g.appendChild(it);
       body.appendChild(g);
     });
     const add=document.createElement("div"); add.className="add-line";
-    const ni=document.createElement("input"); ni.placeholder="label (e.g. ADP — Alternate…)"; ni.style.flex="0 0 220px";
-    const ti=document.createElement("textarea"); ti.placeholder="comment wording — you can use {name} and {stems}"; ti.className="grow";
+    const ni=named(document.createElement("input"),"New other comment label"); ni.placeholder="label (e.g. ADP — Alternate…)"; ni.style.flex="0 0 220px";
+    const ti=named(document.createElement("textarea"),"New other comment wording"); ti.placeholder="comment wording — you can use {name} and {stems}"; ti.className="grow";
     const btn=document.createElement("button"); btn.className="btn primary sm"; btn.textContent="Add type";
     btn.addEventListener("click",()=>{ if(ni.value.trim()&&ti.value.trim()){ state.otherComments.push({id:uid("oc"),label:ni.value.trim(),usesStems:/\{stems\}/.test(ti.value),text:ti.value.trim()}); setDirty(); renderBank(); render(); }});
     add.append(ni,ti,btn); body.appendChild(add);
   }));
+  keyBankFocus(w);
 }
 
 function countDesc(){ return ["4","3","2","1"].reduce((n,l)=>n+B().descriptors[l].length,0); }
@@ -2232,14 +2317,33 @@ function acc(title, count, fill){
   return d;
 }
 function bankItem(){ const d=document.createElement("div"); d.className="bank-item"; return d; }
-function mkInput(val,cls,onChange){ const i=document.createElement("input"); i.className=cls; i.value=val; i.addEventListener("change",e=>onChange(e.target.value)); return i; }
-function mkTextarea(val,cls,onChange){ const t=document.createElement("textarea"); t.className=cls; t.value=val; t.addEventListener("change",e=>onChange(e.target.value)); return t; }
-function mkDel(fn){ const b=document.createElement("button"); b.className="btn danger sm"; b.textContent="✕"; b.title="Delete"; b.addEventListener("click",fn); return b; }
+function mkInput(val,cls,onChange,label){ const i=document.createElement("input"); i.className=cls; i.value=val; if(label) i.setAttribute("aria-label",label); i.addEventListener("change",e=>onChange(e.target.value)); return i; }
+function mkTextarea(val,cls,onChange,label){ const t=document.createElement("textarea"); t.className=cls; t.value=val; if(label) t.setAttribute("aria-label",label); t.addEventListener("change",e=>onChange(e.target.value)); return t; }
+function mkDel(fn,label){ const b=document.createElement("button"); b.type="button"; b.className="btn danger sm"; b.textContent="✕"; b.title="Delete"; b.setAttribute("aria-label",label||"Delete"); b.addEventListener("click",fn); return b; }
+/* Focus keys for the bank editor, assigned after each (re)build: every "Add" button
+   is keyed by its section + group, and every delete button / unit toggle in that
+   group falls back to it (then to the section heading) once its own row is gone. */
+function keyBankFocus(root){
+  root.querySelectorAll("details.acc").forEach(det=>{
+    const sum=det.querySelector("summary");
+    const sKey="acc:"+sum.childNodes[0].textContent.trim();
+    sum.dataset.fkey=sKey;
+    det.querySelectorAll(".add-line").forEach(add=>{
+      const grp=add.parentElement;
+      const gh=grp.querySelector(":scope > .gh");
+      const btn=add.querySelector("button");
+      if(!btn) return;
+      btn.dataset.fkey=sKey+":add:"+(gh?gh.textContent.trim():"");
+      grp.querySelectorAll("button.danger, input[type=checkbox]").forEach(el=>{ if(!el.dataset.ffb) el.dataset.ffb=btn.dataset.fkey+"|"+sKey; });
+    });
+    det.querySelectorAll("button.danger, input[type=checkbox]").forEach(el=>{ if(!el.dataset.ffb) el.dataset.ffb=sKey; });
+  });
+}
 /* A unit can be switched off in the Units list. Its evidence is then hidden from
    every picker (a row that already uses it keeps showing it) and left out of the evidence editor. */
 function unitHidden(unitId){ const b=B(); if(!b.usesUnits) return false; const u=byId(b.units,unitId); return !!(u && u.hidden); }
 function taskHidden(t){ return unitHidden(t.unitId); }
-function mkUnitSelect(sel,onChange){ const s=document.createElement("select"); s.className="tag-sel"; s.innerHTML=optionList(B().units,sel,o=>o.label); s.addEventListener("change",e=>onChange(e.target.value)); return s; }
+function mkUnitSelect(sel,onChange,label){ const s=document.createElement("select"); s.className="tag-sel"; s.setAttribute("aria-label",label||"Unit"); s.innerHTML=optionList(B().units,sel,o=>o.label); s.addEventListener("change",e=>onChange(e.target.value)); return s; }
 /* One evidence task shown as four per-level boxes (4/3/2/1), for banks with
    level-specific evidence turned on. */
 function leveledTaskItem(t){
@@ -2251,11 +2355,11 @@ function leveledTaskItem(t){
     const colv=getComputedStyle(document.documentElement).getPropertyValue("--l"+l).trim()||"#888";
     const tag=document.createElement("span"); tag.textContent=l;
     tag.style.cssText="flex:0 0 auto;width:22px;height:22px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-size:11px;font-weight:700;margin-top:6px;background:"+colv;
-    const ta=mkTextarea(t.byLevel[l]||"","tx",v=>{ t.byLevel[l]=v; setDirty(); render(); }); ta.style.minHeight="34px";
+    const ta=mkTextarea(t.byLevel[l]||"","tx",v=>{ t.byLevel[l]=v; setDirty(); render(); },"Level "+l+" version of this evidence"); ta.style.minHeight="34px";
     rowEl.append(tag,ta); wrap.appendChild(rowEl);
   });
   const delRow=document.createElement("div"); delRow.style.cssText="display:flex;justify-content:flex-end";
-  delRow.appendChild(mkDel(()=>{ B().tasks=B().tasks.filter(x=>x.id!==t.id); setDirty(); renderBank(); render(); }));
+  delRow.appendChild(mkDel(()=>{ B().tasks=B().tasks.filter(x=>x.id!==t.id); setDirty(); renderBank(); render(); },"Delete this evidence (all four levels)"));
   wrap.appendChild(delRow);
   return wrap;
 }
@@ -2295,11 +2399,11 @@ function fillGoalOptions(sel, stemId, selId){
 }
 function strengthDefaultRow(d, i, body){
   const it=bankItem(); it.style.alignItems="flex-start"; it.append(defaultTag(i+1));
-  const stemSel=document.createElement("select"); stemSel.className="tag-sel"; stemSel.innerHTML=optionList(B().stems, d.stemId, o=>o.label);
-  const evSel=document.createElement("select"); evSel.className="tag-sel"; evSel.style.maxWidth="240px"; fillEvidenceOptions(evSel, d.stemId, d.taskId);
+  const stemSel=named(document.createElement("select"),"Strength default #"+(i+1)+" stem"); stemSel.className="tag-sel"; stemSel.innerHTML=optionList(B().stems, d.stemId, o=>o.label);
+  const evSel=named(document.createElement("select"),"Strength default #"+(i+1)+" evidence"); evSel.className="tag-sel"; evSel.style.maxWidth="240px"; fillEvidenceOptions(evSel, d.stemId, d.taskId);
   let asg=null;
   if((B().assignments||[]).length>0){
-    asg=document.createElement("select"); asg.className="tag-sel"; asg.style.maxWidth="200px";
+    asg=named(document.createElement("select"),"Strength default #"+(i+1)+" assignment"); asg.className="tag-sel"; asg.style.maxWidth="200px";
     fillAssignmentOptions(asg, d.stemId, d.assignmentId);
     asg.addEventListener("change", e=>{ d.assignmentId=e.target.value; setDirty(); });
   }
@@ -2317,14 +2421,14 @@ function strengthDefaultRow(d, i, body){
   evSel.addEventListener("change", e=>{ d.taskId=e.target.value; setDirty(); });
   it.append(stemSel, evSel);
   if(asg) it.append(asg);
-  it.append(mkDel(()=>{ B().strengthDefaults.splice(i,1); setDirty(); renderDefaultsBody(body); bumpAccCount(body); }));
+  it.append(mkDel(()=>{ B().strengthDefaults.splice(i,1); setDirty(); renderDefaultsBody(body); bumpAccCount(body); },"Delete strength default #"+(i+1)));
   return it;
 }
 function growthDefaultRow(d, i, body){
   const it=bankItem(); it.style.alignItems="flex-start"; it.append(defaultTag(i+1));
-  const stemSel=document.createElement("select"); stemSel.className="tag-sel"; stemSel.innerHTML=optionList(B().stems, d.stemId, o=>o.label);
-  const focusSel=document.createElement("select"); focusSel.className="tag-sel"; focusSel.style.maxWidth="240px"; fillFocusOptions(focusSel, d.stemId, d.actionId);
-  const goalSel=document.createElement("select"); goalSel.className="tag-sel"; goalSel.style.maxWidth="220px"; fillGoalOptions(goalSel, d.stemId, d.stepId);
+  const stemSel=named(document.createElement("select"),"Growth default #"+(i+1)+" stem"); stemSel.className="tag-sel"; stemSel.innerHTML=optionList(B().stems, d.stemId, o=>o.label);
+  const focusSel=named(document.createElement("select"),"Growth default #"+(i+1)+" next-step focus"); focusSel.className="tag-sel"; focusSel.style.maxWidth="240px"; fillFocusOptions(focusSel, d.stemId, d.actionId);
+  const goalSel=named(document.createElement("select"),"Growth default #"+(i+1)+" goal"); goalSel.className="tag-sel"; goalSel.style.maxWidth="220px"; fillGoalOptions(goalSel, d.stemId, d.stepId);
   stemSel.addEventListener("change", e=>{ d.stemId=e.target.value;
     const a=B().actions.find(x=>x.stemId===d.stemId)||B().actions.find(x=>!x.stemId); d.actionId=a?a.id:"";
     const n=B().nextSteps.find(x=>x.stemId===d.stemId)||B().nextSteps.find(x=>!x.stemId); d.stepId=n?n.id:"";
@@ -2332,7 +2436,7 @@ function growthDefaultRow(d, i, body){
   focusSel.addEventListener("change", e=>{ d.actionId=e.target.value; setDirty(); });
   goalSel.addEventListener("change", e=>{ d.stepId=e.target.value; setDirty(); });
   it.append(stemSel, focusSel, goalSel);
-  it.append(mkDel(()=>{ B().growthDefaults.splice(i,1); setDirty(); renderDefaultsBody(body); bumpAccCount(body); }));
+  it.append(mkDel(()=>{ B().growthDefaults.splice(i,1); setDirty(); renderDefaultsBody(body); bumpAccCount(body); },"Delete growth default #"+(i+1)));
   return it;
 }
 function renderDefaultsBody(body){
@@ -2368,6 +2472,7 @@ function renderDefaultsBody(body){
     add.append(btn); gWrap.appendChild(add);
   }
   body.appendChild(gWrap);
+  const det=body.closest("details"); if(det && det.parentElement) keyBankFocus(det.parentElement);
 }
 
 function removeStem(id){
@@ -2396,7 +2501,7 @@ function removeOther(id){
   setDirty();
 }
 // Renders a growth list (actions or nextSteps): a "General — all stems" group first, then one group per stem.
-function growthListEditor(body, listKey, idPrefix, placeholder){
+function growthListEditor(body, listKey, idPrefix, placeholder, noun){
   const groups = [{label:"General — applies to every stem", stemId:""}].concat(B().stems.map(st=>({label:st.label, stemId:st.id})));
   groups.forEach(grp=>{
     const items = B()[listKey].filter(x=>(x.stemId||"")===grp.stemId);
@@ -2405,12 +2510,13 @@ function growthListEditor(body, listKey, idPrefix, placeholder){
     const g=document.createElement("div"); g.className="bank-group"; g.innerHTML='<div class="gh">'+esc(grp.label)+'</div>';
     items.forEach(x=>{
       const it=bankItem();
-      const txt=mkTextarea(x.text,"tx",v=>{x.text=v;setDirty();render();});
-      const del=mkDel(()=>{ B()[listKey]=B()[listKey].filter(y=>y.id!==x.id); setDirty(); renderBank(); render(); });
+      const where=grp.stemId ? grp.label : "all stems";
+      const txt=mkTextarea(x.text,"tx",v=>{x.text=v;setDirty();render();},"Growth "+noun+" ("+where+")");
+      const del=mkDel(()=>{ B()[listKey]=B()[listKey].filter(y=>y.id!==x.id); setDirty(); renderBank(); render(); },"Delete this "+noun+" ("+where+")");
       it.append(txt,del); g.appendChild(it);
     });
     const add=document.createElement("div"); add.className="add-line";
-    const ti=document.createElement("textarea"); ti.placeholder=placeholder; ti.className="grow";
+    const ti=named(document.createElement("textarea"),"New "+noun+" ("+(grp.stemId?grp.label:"all stems")+")"); ti.placeholder=placeholder; ti.className="grow";
     const btn=document.createElement("button"); btn.className="btn primary sm"; btn.textContent="Add";
     btn.addEventListener("click",()=>{ if(ti.value.trim()){ B()[listKey].push({id:uid(idPrefix),stemId:grp.stemId,text:ti.value.trim()}); setDirty(); renderBank(); render(); }});
     add.append(ti,btn); g.appendChild(add);
@@ -2586,7 +2692,7 @@ function openBulkAdd(){
     +'<h3>Add several students</h3>'
     +'<p class="modal-note" style="margin-bottom:6px">Paste one student per line. Either a plain name, or columns copied straight from a spreadsheet (First, Last, Pronouns — tabs between them). A line with a comma is read as &ldquo;Last, First&rdquo; automatically.</p>'
     +'<p class="modal-note" style="margin:0 0 10px;color:var(--ink-faint)">Examples: <code>Jordan Lee</code> &nbsp;·&nbsp; <code>Lee, Jordan</code> &nbsp;·&nbsp; <code>Jordan&nbsp;⇥&nbsp;Lee&nbsp;⇥&nbsp;she/her</code></p>'
-    +'<textarea id="bulkText" style="width:100%;min-height:160px;font-family:var(--sans);font-size:13px;padding:10px 12px;border:1px solid var(--line-strong);border-radius:9px;background:var(--card);color:var(--ink);resize:vertical;line-height:1.5" placeholder="Jordan Lee&#10;Alex Chen&#10;Priya Sharma"></textarea>'
+    +'<textarea id="bulkText" style="width:100%;min-height:160px;font-family:var(--sans);font-size:13px;padding:10px 12px;border:1px solid var(--control-line);border-radius:9px;background:var(--card);color:var(--ink);resize:vertical;line-height:1.5" aria-label="Student names, one per line" placeholder="Jordan Lee&#10;Alex Chen&#10;Priya Sharma"></textarea>'
     +'<label style="display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--ink-soft);font-weight:600;margin:8px 0 4px;cursor:pointer"><input type="checkbox" id="bulkLastFirst"> My comma-free lines are last name first (e.g. &ldquo;Lee Jordan&rdquo;)</label>'
     +'<p class="modal-note" id="bulkPreview" style="color:var(--ink-faint);min-height:18px;margin:4px 0 8px"></p>'
     +'<div class="modal-actions"><button class="btn primary" id="bulkGo">Add students</button><button class="btn" id="bulkCancel">Cancel</button></div></div>';
@@ -2818,6 +2924,11 @@ document.getElementById("saveCopyBtn").addEventListener("click", downloadCopy);
   if(raw){ try{ if(loadStateFromObject(JSON.parse(raw))) dirty=false; }catch(e){ /* ignore a corrupt island and fall back to defaults */ } }
 })();
 
+render = keepFocus(render);
+renderBuilder = keepFocus(renderBuilder);
+renderRoster = keepFocus(renderRoster);
+renderBank = keepFocus(renderBank);
+renderDefaultsBody = keepFocus(renderDefaultsBody);
 render();
 </script>
 </body>
