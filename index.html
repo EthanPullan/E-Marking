@@ -61,6 +61,20 @@
   .dirty{font-size:11.5px;color:var(--growth);font-weight:600;display:none;align-items:center;gap:6px}
   .dirty.show{display:inline-flex}
   .dirty .dot{width:8px;height:8px;border-radius:50%;background:var(--growth)}
+  .dirty.saved{color:var(--strength)}
+  .dirty.saved .dot{background:var(--strength)}
+  .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:1500;display:flex;align-items:center;gap:10px;
+    max-width:min(560px, calc(100vw - 32px));padding:10px 12px 10px 16px;border-radius:12px;background:var(--ink);color:var(--card);
+    box-shadow:0 12px 34px rgba(24,19,11,.35);font-size:13.5px}
+  .toast[hidden]{display:none}
+  .toast .toast-msg{flex:1}
+  .toast .btn{background:transparent;color:var(--card);border-color:rgba(255,255,255,.45)}
+  .toast .btn:hover{color:var(--card);border-color:var(--card);background:rgba(255,255,255,.08)}
+  .toast .btn:focus-visible{outline-color:var(--card)}
+  .settings-sec{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
+  .settings-sec h3{font-family:var(--serif);font-size:15px;margin:0 0 6px}
+  .settings-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0;font-size:13.5px}
+  .settings-row select,.settings-row input[type=number]{font-family:var(--sans);font-size:13px;padding:6px 8px;border:1px solid var(--control-line);border-radius:8px;background:var(--card);color:var(--ink)}
   /* ---------- Buttons ---------- */
   button.btn{
     font-family:var(--sans);font-size:13px;font-weight:600;cursor:pointer;
@@ -303,6 +317,7 @@
 <body>
 <a class="skip-link" href="#app">Skip to main content</a>
 <div id="srStatus" class="sr-only" role="status" aria-live="polite"></div>
+<div id="toast" class="toast" hidden><span class="toast-msg"></span><button type="button" class="btn sm toast-act" hidden></button><button type="button" class="btn ghost sm toast-x" aria-label="Dismiss">✕</button></div>
 
 <header class="bar">
   <div class="brand">
@@ -320,13 +335,14 @@
     <button class="btn newbank" id="newSubjectBtn" title="Start a comment bank for another subject">+ New</button>
   </div>
   <div class="bar-right">
-    <span class="dirty" id="dirtyFlag"><span class="dot"></span>Unsaved — save before closing</span>
+    <span class="dirty" id="dirtyFlag"><span class="dot"></span><span class="txt">Unsaved — save before closing</span></span>
     <div class="data-group" title="Save your work, or load it back later">
       <span class="data-group-label">Save &amp; load</span>
       <button class="btn" id="importBtn" title="Open a saved data file — all your subjects and your class list. To add one subject a colleague shared, use the Comment bank tab instead.">Import data</button>
       <button class="btn" id="exportBtn" title="Save all your work — every subject's comments and your class list — as one .json file you can re-open with Import data.">Export data</button>
       <button class="btn primary" id="saveCopyBtn" title="Download a fresh copy of this whole app with your data baked in — re-open it directly next time, no separate file needed">Download copy</button>
     </div>
+    <button class="btn ghost sm" id="settingsBtn" title="Autosave, display and comment-length settings">⚙ Settings</button>
     <button class="btn ghost sm" id="resetBtn" title="Restore the built-in version of the bank you're viewing">Reset bank</button>
     <input type="file" id="fileInput" accept="application/json,.json" class="hide">
     <input type="file" id="bankFileInput" accept="application/json,.json" class="hide">
@@ -375,18 +391,18 @@
 <section id="tab-help" class="tabpanel" role="tabpanel" aria-labelledby="tabbtn-help" hidden>
   <div class="help-wrap">
     <h2 class="help-title">How this works</h2>
-    <p class="lead">A free, self-contained tool for building report-card comments. Open it from a web link or from a file on your computer — either way it runs entirely in your browser. Nothing you type is uploaded or stored online; your class list and comments stay with you.</p>
+    <p class="lead">A free, self-contained tool for building report-card comments. Open it from a web link or from a file on your computer — either way it runs entirely in your browser. Nothing you type is ever uploaded or sent online; your class list and comments stay on your computer.</p>
     <p style="margin:-6px 0 18px;color:var(--ink-faint);font-size:13px">E-Marking Comment Builder · Version 2026.06.17</p>
 
     <div class="callout">
-      <p style="margin:0 0 8px;font-weight:700;font-size:15px">⚠ Saving your work — please read this first</p>
-      <p style="margin:0 0 10px"><b>There is no autosave, and nothing is stored online or inside this page.</b> Everything you do — your students and every edit to the comment bank — lives only in your browser until you save it to a file. Close the tab without saving and it is gone.</p>
-      <p style="margin:0 0 6px">You have two ways to keep your work, both in the <b>Save &amp; load</b> group at the top right. Each one saves <b>everything</b> — every subject's comments <i>and</i> your class list:</p>
+      <p style="margin:0 0 8px;font-weight:700;font-size:15px">Saving your work</p>
+      <p style="margin:0 0 10px"><b>Your work is autosaved in this browser, on this computer.</b> Every change is kept in the browser's own storage on your machine (it is never sent anywhere), and it comes back the next time you open E-Marking in the same browser on the same computer. The top bar shows <b>Saved on this computer</b> while this is working. You can turn autosave off, or clear what it saved, under <b>⚙ Settings</b>.</p>
+      <p style="margin:0 0 6px">Autosave is not a backup: clearing your browser's data removes it, and it doesn't follow you to another computer or browser. For that, use the <b>Save &amp; load</b> group at the top right. Each option saves <b>everything</b> — every subject's comments <i>and</i> your class list:</p>
       <ol style="margin:0 0 6px">
-        <li><b>Export data</b> saves a small <span class="kbd">.json</span> file to your Downloads. Keep it somewhere safe (a cloud drive or USB stick) — it is your only copy. Next time, click <b>Import data</b> and choose that file to pick up exactly where you left off.</li>
-        <li><b>Download copy</b> instead saves a fresh copy of this whole page with your work <b>baked inside it</b>. Re-open that downloaded file and everything is already there — no import step. (Browsers can't open the new file for you, so it's a quick manual hand-off.)</li>
+        <li><b>Export data</b> saves a small <span class="kbd">.json</span> file to your Downloads. Keep it somewhere safe (a cloud drive or USB stick). On another computer, click <b>Import data</b> and choose that file to pick up exactly where you left off.</li>
+        <li><b>Download copy</b> saves a fresh copy of this whole page with your work <b>baked inside it</b>. Open that file and everything is already there — no import step. If this computer has newer autosaved work than the file, you'll be asked which one to open.</li>
       </ol>
-      <p style="margin:0">Use whichever you prefer; both are always available, and you can re-save whenever you've made changes worth keeping. <b>Sharing a single subject with a colleague is a different thing</b> with its own buttons — see <i>Sharing one subject</i> near the bottom.</p>
+      <p style="margin:0">If autosave is off or your browser blocks it, the top bar warns you, and you must save with one of these before closing. <b>Sharing a single subject with a colleague is a different thing</b> with its own buttons — see <i>Sharing one subject</i> near the bottom.</p>
     </div>
 
     <h3>Writing a comment</h3>
@@ -548,12 +564,14 @@ THE TEACHER'S MATERIAL (the more you paste, the better the bank):
 <script>
 /* ============================================================================
    E-Marking Comment Builder — single-file app. No build step, no dependencies,
-   no network requests, no storage APIs (no localStorage/cookies). Runs by
-   double-click (file://) or from a static host such as GitHub Pages (https://).
+   no network requests, no cookies. Student data never leaves the computer: the
+   only storage is this browser's localStorage (autosave + display preferences,
+   see LOCAL AUTOSAVE). Runs by double-click (file://) or from a static host such
+   as GitHub Pages (https://).
    Everything is vanilla JS plus the inline <head>/<style> above.
 
-   PERSISTENCE / BACKUP — there is no server and nothing is saved automatically.
-   A user's work lives only in files they download:
+   PERSISTENCE / BACKUP — there is no server. Work is autosaved to localStorage on
+   this computer (on by default, Settings can turn it off), and can be saved to files:
      • "Save / download copy"  -> bakeHTML() writes a fresh copy of THIS page with
        the data embedded in the inert <script id="emarking-saved-data"> island.
        Re-opening that file restores the work (loader at the very bottom). "</" is
@@ -1238,7 +1256,9 @@ function clone(o){ return JSON.parse(JSON.stringify(o)); }
 function uid(p){ return p+"_"+Math.random().toString(36).slice(2,8); }
 function byId(arr,id){ return arr.find(x=>x.id===id); }
 function properName(s){ s=(s||"").trim(); return s ? s.charAt(0).toUpperCase()+s.slice(1) : ""; }
-function setDirty(){ dirty=true; document.getElementById("dirtyFlag").classList.add("show"); }
+function setDirty(){ dirty=true; scheduleAutosave(); updateSaveStatus(); }
+/* After the work is written to a file (export / download copy) or freshly loaded from one. */
+function markClean(){ dirty=false; updateSaveStatus(); }
 
 /* Screen-reader announcement through the polite live region at the top of <body>.
    Cleared first so the same message twice in a row is still read out. */
@@ -1499,6 +1519,7 @@ function renderSubjectPicker(){
 function switchSubject(name){
   if(!state.banks[name]) return;
   state.meta.activeSubject = name;
+  scheduleAutosave();
   render(); renderBank();
 }
 function newSubject(){
@@ -1566,7 +1587,7 @@ function keepFocus(fn){
 }
 
 /* ============================================================ RENDER: WRITE ============================================================ */
-function render(){ renderSubjectPicker(); updateResetBtn(); renderRoster(); renderBuilder(); }
+function render(){ renderSubjectPicker(); updateResetBtn(); renderRoster(); renderBuilder(); if(lastAutosave||dirty) scheduleAutosave(); }
 
 function updateResetBtn(){
   const b=document.getElementById("resetBtn"); if(!b) return;
@@ -1723,7 +1744,7 @@ function renderBuilder(){
   root.appendChild(noteSec);
   const nb = noteSec.querySelector("#noteBox");
   nb.value = W(stu).note || "";
-  nb.addEventListener("input", e=>{ W(stu).note=e.target.value; dirty=true; document.getElementById("dirtyFlag").classList.add("show"); renderOutput(); renderRosterMarkOnly(); });
+  nb.addEventListener("input", e=>{ W(stu).note=e.target.value; setDirty(); renderOutput(); renderRosterMarkOnly(); });
 
   // output
   root.appendChild(renderOutputShell());
@@ -1861,7 +1882,7 @@ function otherRow(stu, o){
     const ta=document.createElement("textarea"); ta.className="custom-other"; ta.value=o.custom||"";
     ta.id=uid("fld"); lab.htmlFor=ta.id; ta.dataset.fkey=o.id+":custom";
     ta.placeholder="Write your own comment for this student…";
-    ta.addEventListener("input", e=>{ o.custom=e.target.value; dirty=true; document.getElementById("dirtyFlag").classList.add("show"); updateRowPreview(); });
+    ta.addEventListener("input", e=>{ o.custom=e.target.value; setDirty(); updateRowPreview(); });
     wrap.append(lab, ta); row.appendChild(wrap);
   }
 
@@ -2614,9 +2635,125 @@ function growthListEditor(body, listKey, idPrefix, placeholder, noun){
   });
 }
 
+/* ============================================================ LOCAL AUTOSAVE ============================================================ */
+/* Work is autosaved to this browser's localStorage, which stays on this computer:
+   nothing is ever sent over the network. On by default; Settings turns it off or
+   clears it. Every storage call is guarded, because storage can be blocked
+   (private windows, strict settings) or full. Export data / Download copy remain
+   the way to back up or move work to another computer. */
+const AUTOSAVE_KEY="emarking:autosave:v1", PREFS_KEY="emarking:prefs:v1";
+function storageGet(k){ try{ return window.localStorage.getItem(k); }catch(e){ return null; } }
+function storageSet(k,v){ try{ window.localStorage.setItem(k,v); return true; }catch(e){ return false; } }
+function storageDel(k){ try{ window.localStorage.removeItem(k); }catch(e){} }
+let prefs = (function(){
+  try{ const p=JSON.parse(storageGet(PREFS_KEY)||"{}"); return Object.assign({autosave:true}, (p && typeof p==="object") ? p : {}); }
+  catch(e){ return {autosave:true}; }
+})();
+function savePrefs(){ storageSet(PREFS_KEY, JSON.stringify(prefs)); }
+let autosaveTimer=null, autosaveOk=true, lastAutosave=null;
+function scheduleAutosave(){
+  if(!prefs.autosave) return;
+  clearTimeout(autosaveTimer); autosaveTimer=setTimeout(autosaveNow, 500);
+}
+function autosaveNow(){
+  clearTimeout(autosaveTimer); autosaveTimer=null;
+  if(!prefs.autosave) return;
+  const now=new Date().toISOString();
+  const ok=storageSet(AUTOSAVE_KEY, JSON.stringify({savedAt:now, data:clone(state)}));   // keeps activeId so the same student reopens
+  if(ok) lastAutosave=now;
+  else if(autosaveOk) announce("Couldn\u2019t save on this computer. Use Export data to keep your work.");
+  autosaveOk=ok; updateSaveStatus();
+}
+function readAutosave(){
+  try{ const r=JSON.parse(storageGet(AUTOSAVE_KEY)||"null"); return (r && r.data && typeof r.data==="object") ? r : null; }
+  catch(e){ return null; }
+}
+function clearAutosave(){ clearTimeout(autosaveTimer); autosaveTimer=null; storageDel(AUTOSAVE_KEY); lastAutosave=null; updateSaveStatus(); }
+function fmtTime(iso){
+  const d=new Date(iso); if(isNaN(d)) return "an earlier session";
+  return d.toLocaleString([], {weekday:"short", month:"short", day:"numeric", hour:"numeric", minute:"2-digit"});
+}
+/* Top-bar save status: "Saved on this computer" while autosave is working;
+   otherwise the old "Unsaved" warning whenever there are changes not in a file. */
+function updateSaveStatus(){
+  const f=document.getElementById("dirtyFlag"); if(!f) return;
+  const txt=f.querySelector(".txt");
+  if(prefs.autosave && autosaveOk && lastAutosave){
+    f.className="dirty show saved"; txt.textContent="Saved on this computer";
+    f.title="Autosaved in this browser ("+fmtTime(lastAutosave)+"). It never leaves this computer. Use Export data or Download copy for a backup, or to move your work to another computer.";
+  } else if(dirty){
+    f.className="dirty show";
+    txt.textContent=(prefs.autosave && !autosaveOk) ? "Couldn\u2019t autosave \u2014 export to keep your work" : "Unsaved \u2014 save before closing";
+    f.title="";
+  } else { f.className="dirty"; f.title=""; }
+}
+/* Compare two saved states, ignoring which student was open and when it was saved. */
+function sameWork(a,b){
+  const norm=d=>{ const c=clone(d); delete c.activeId; if(c.meta) delete c.meta.savedAt; return JSON.stringify(c); };
+  try{ return norm(a)===norm(b); }catch(e){ return false; }
+}
+
+/* ---- Toast: a short, non-blocking message with an optional action (e.g. Undo).
+   It is announced through the live region; it stays while hovered or focused. */
+let toastTimer=null;
+function showToast(msg, opts){
+  opts=opts||{};
+  const t=document.getElementById("toast"); if(!t) return;
+  t.querySelector(".toast-msg").textContent=msg;
+  const act=t.querySelector(".toast-act");
+  act.hidden=!opts.actionLabel; act.textContent=opts.actionLabel||"";
+  act.onclick=()=>{ hideToast(); if(opts.onAction) opts.onAction(); };
+  t.querySelector(".toast-x").onclick=hideToast;
+  t.hidden=false;
+  announce(msg+(opts.actionLabel ? " "+opts.actionLabel+" is available"+(opts.shortcut?" ("+opts.shortcut+")":"")+"." : ""));
+  const arm=()=>{ clearTimeout(toastTimer); toastTimer=setTimeout(hideToast, opts.timeout||10000); };
+  t.onmouseenter=t.onfocusin=()=>clearTimeout(toastTimer);
+  t.onmouseleave=t.onfocusout=arm;
+  arm();
+}
+function hideToast(){ clearTimeout(toastTimer); const t=document.getElementById("toast"); if(t){ if(t.contains(document.activeElement)) document.getElementById("app").focus(); t.hidden=true; } }
+
+/* ---- Settings dialog ---- */
+function openSettings(){
+  const dlg=openDialog(
+    '<h2>Settings</h2>'+
+    '<div class="settings-sec" style="border-top:none;margin-top:0;padding-top:0">'+
+      '<h3>Saving on this computer</h3>'+
+      '<label class="settings-row"><input type="checkbox" id="setAutosave"'+(prefs.autosave?" checked":"")+'> Autosave my work in this browser</label>'+
+      '<p class="modal-note" id="setAutosaveNote"></p>'+
+      '<div class="settings-row"><button type="button" class="btn sm" id="setClear">Clear saved data on this computer</button></div>'+
+    '</div>'+
+    '<div id="settingsExtra"></div>'+
+    '<div class="modal-actions" style="margin-top:14px"><button type="button" class="btn primary" id="setDone">Done</button></div>',
+    {width:"520px"});
+  const note=dlg.querySelector("#setAutosaveNote");
+  const paint=()=>{
+    note.textContent = prefs.autosave
+      ? (lastAutosave ? "Last saved "+fmtTime(lastAutosave)+". " : "")+"Your work is kept in this browser on this computer and never leaves it. Use Export data or Download copy for a backup or to move to another computer."
+      : "Autosave is off. Save with Export data or Download copy before closing.";
+  };
+  paint();
+  dlg.querySelector("#setAutosave").addEventListener("change", e=>{
+    prefs.autosave=e.target.checked; savePrefs();
+    if(prefs.autosave){ autosaveOk=true; autosaveNow(); announce("Autosave is on."); }
+    else { clearAutosave(); dirty=true; announce("Autosave is off and the saved copy was removed from this computer."); }
+    paint(); updateSaveStatus();
+  });
+  dlg.querySelector("#setClear").addEventListener("click", ()=>{
+    if(!confirm("Remove the autosaved copy of your work from this browser and turn autosave off?\n\nYour work stays open in this tab until you close it. Export data first if you want to keep it.")) return;
+    prefs.autosave=false; savePrefs(); dlg.querySelector("#setAutosave").checked=false;
+    clearAutosave(); dirty=true; updateSaveStatus(); paint();
+    announce("Saved data cleared from this computer. Autosave is now off.");
+  });
+  dlg.querySelector("#setDone").addEventListener("click", ()=>dlg.close());
+  if(typeof renderSettingsExtra==="function") renderSettingsExtra(dlg.querySelector("#settingsExtra"), dlg);
+  return dlg;
+}
+
 /* ============================================================ IMPORT / EXPORT ============================================================ */
 function exportData(){
   const data=clone(state); delete data.activeId;
+  data.meta.savedAt=new Date().toISOString();
   const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
   const d=new Date(); const stamp=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
   const a=document.createElement("a");
@@ -2624,7 +2761,7 @@ function exportData(){
   a.download="emarking-all-data-"+stamp+".json";   // holds every subject + the class list, so not named after one subject
   document.body.appendChild(a); a.click(); document.body.removeChild(a);
   setTimeout(()=>URL.revokeObjectURL(a.href),2000);
-  dirty=false; document.getElementById("dirtyFlag").classList.remove("show");
+  markClean();
 }
 /* Build, validate, normalize and install `state` from a parsed data object.
    Shared by Import (.json) and by the baked-in copy loader on startup. */
@@ -2729,8 +2866,9 @@ function importData(file){
         return;
       }
       if(!loadStateFromObject(d)){ alert("That file doesn\u2019t look like an E-Marking data file."); return; }
-      dirty=false; document.getElementById("dirtyFlag").classList.remove("show");
+      markClean(); scheduleAutosave();
       render(); renderBank();
+      announce("Imported your data file.");
     }catch(e){ alert("Couldn't read that file: "+e.message); }
   };
   r.readAsText(file);
@@ -2976,7 +3114,12 @@ document.getElementById("resetBtn").addEventListener("click", ()=>{
     setDirty(); render(); renderBank();
   }
 });
-window.addEventListener("beforeunload", e=>{ if(dirty){ e.preventDefault(); e.returnValue=""; } });
+window.addEventListener("beforeunload", e=>{
+  if(autosaveTimer) autosaveNow();                       // write the last half-second of changes
+  if(dirty && !(prefs.autosave && autosaveOk)){ e.preventDefault(); e.returnValue=""; }
+});
+window.addEventListener("pagehide", ()=>{ if(autosaveTimer) autosaveNow(); });
+document.getElementById("settingsBtn").addEventListener("click", openSettings);
 
 /* ---- Download a self-contained copy of the whole app with the data baked in ---- */
 function copyFileName(){
@@ -2985,6 +3128,7 @@ function copyFileName(){
 }
 function bakeHTML(){
   const data=clone(state); delete data.activeId;
+  data.meta.savedAt=new Date().toISOString();   // lets a re-opened copy tell whether this computer's autosave is newer
   const json=JSON.stringify(data).replace(/<\//g,"<\\/");      // keep the JSON from closing the <script> early
   return ORIGINAL_HTML.replace(
     /(<script id="emarking-saved-data" type="application\/json">)[\s\S]*?(<\/script>)/,
@@ -2997,7 +3141,7 @@ function downloadCopy(){
   const a=document.createElement("a"); a.href=url; a.download=copyFileName();
   document.body.appendChild(a); a.click(); document.body.removeChild(a);
   setTimeout(()=>URL.revokeObjectURL(url),6000);
-  dirty=false; document.getElementById("dirtyFlag").classList.remove("show");
+  markClean();
   showCopyModal(filled);
 }
 function showCopyModal(filledHTML){
@@ -3017,11 +3161,49 @@ document.getElementById("saveCopyBtn").addEventListener("click", downloadCopy);
 
 /* If this file was itself saved as a self-contained copy, its data is baked into
    the #emarking-saved-data island below — load it on open. */
+/* Then, if autosave holds work from an earlier session:
+   - plain page (no baked data): reopen the autosaved work and say so;
+   - baked copy whose data matches, or is newer: keep the file's work;
+   - baked copy with OLDER data than the autosave: ask which to open. */
+let startupNotice=null, startupChoice=null;
 (function(){
   const el=document.getElementById("emarking-saved-data");
   const raw=el && (el.textContent||"").trim();
-  if(raw){ try{ if(loadStateFromObject(JSON.parse(raw))) dirty=false; }catch(e){ /* ignore a corrupt island and fall back to defaults */ } }
+  let baked=null;
+  if(raw){ try{ baked=JSON.parse(raw); }catch(e){ /* ignore a corrupt island and fall back to defaults */ } }
+  const rec = prefs.autosave ? readAutosave() : null;
+  const bakedClone = baked ? clone(baked) : null;           // loadStateFromObject normalizes in place
+  if(baked && loadStateFromObject(baked)) dirty=false;
+  if(!rec) return;
+  if(!bakedClone){
+    if(loadStateFromObject(clone(rec.data))){
+      if(rec.data.activeId && byId(state.students, rec.data.activeId)) state.activeId=rec.data.activeId;
+      lastAutosave=rec.savedAt; dirty=false;
+      startupNotice="Restored your work from "+fmtTime(rec.savedAt)+", saved on this computer.";
+    }
+    return;
+  }
+  if(sameWork(rec.data, bakedClone)){ lastAutosave=rec.savedAt; return; }
+  const bakedAt=bakedClone.meta && bakedClone.meta.savedAt;
+  if(bakedAt && bakedAt>=rec.savedAt) return;               // the file is newer; autosave catches up on the next change
+  startupChoice={rec, bakedAt};
 })();
+function askWhichWork(choice){
+  const dlg=openDialog(
+    '<h2>Two saved versions of your work</h2>'+
+    '<p>This file has work saved inside it'+(choice.bakedAt ? ' from <b>'+esc(fmtTime(choice.bakedAt))+'</b>' : '')+'. This computer also has <b>newer</b> work autosaved from <b>'+esc(fmtTime(choice.rec.savedAt))+'</b>.</p>'+
+    '<p class="modal-note">Whichever you don\u2019t open stays untouched until you make a change, so you can reload the page and choose again.</p>'+
+    '<div class="modal-actions"><button type="button" class="btn primary" id="useAuto">Open the newer work from this computer</button><button type="button" class="btn" id="useFile">Open the work in this file</button></div>');
+  dlg.querySelector("#useAuto").addEventListener("click", ()=>{
+    if(loadStateFromObject(clone(choice.rec.data))){
+      if(choice.rec.data.activeId && byId(state.students, choice.rec.data.activeId)) state.activeId=choice.rec.data.activeId;
+      lastAutosave=choice.rec.savedAt; markClean(); render(); renderBank();
+      announce("Opened the newer work from this computer.");
+    }
+    dlg.close();
+  });
+  dlg.querySelector("#useFile").addEventListener("click", ()=>dlg.close());
+}
 
 /* The top bar wraps to two lines on narrower windows; publish its real height so
    the sticky class list (and scroll-padding) sit below it instead of under it. */
@@ -3037,6 +3219,9 @@ renderRoster = keepFocus(renderRoster);
 renderBank = keepFocus(renderBank);
 renderDefaultsBody = keepFocus(renderDefaultsBody);
 render();
+updateSaveStatus();
+if(startupChoice) askWhichWork(startupChoice);
+else if(startupNotice) showToast(startupNotice);
 </script>
 </body>
 </html>
