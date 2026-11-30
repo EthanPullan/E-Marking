@@ -21,7 +21,7 @@
   }
   *{box-sizing:border-box}
   html,body{margin:0;padding:0}
-  html{scroll-padding-top:var(--bar-h,64px)}   /* keep focused/scrolled-to controls out from under the sticky bar */
+  html{scroll-padding-top:var(--bar-h,64px);scroll-padding-bottom:calc(var(--out-h,0px) + 12px)}   /* keep focused/scrolled-to controls out from under the sticky bar */
   body{
     font-family:var(--sans); color:var(--ink); line-height:1.5;
     background:
@@ -39,7 +39,7 @@
     backdrop-filter:blur(6px);
   }
   .brand{display:flex;flex-direction:column;line-height:1.05}
-  .brand .title{font-family:var(--serif);font-size:21px;font-weight:700;letter-spacing:.2px}
+  .brand .title{font-family:var(--serif);font-size:21px;font-weight:700;letter-spacing:.2px;margin:0;line-height:1.05}
   .brand .title b{color:var(--accent-d)}
   .brand .sub{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-faint);margin-top:3px}
   .tabs{display:flex;gap:4px;margin-left:6px}
@@ -76,8 +76,12 @@
   button.btn.danger{color:var(--danger);border-color:transparent;background:transparent}
   button.btn.danger:hover{background:rgba(162,59,46,.08);border-color:rgba(162,59,46,.3)}
   /* ---------- Layout ---------- */
-  main{display:none;animation:fade .4s ease both}
-  main.active{display:block}
+  .tabpanel{display:none;animation:fade .4s ease both}
+  .tabpanel.active{display:block}
+  #app:focus{outline:none}
+  .sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+  .skip-link{position:absolute;left:12px;top:-60px;z-index:2000;background:var(--accent);color:#fff;padding:9px 14px;border-radius:9px;font-weight:700;text-decoration:none}
+  .skip-link:focus{top:10px}
   @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
   .write-grid{display:grid;grid-template-columns:300px 1fr;gap:0;align-items:start}
   @media(max-width:880px){.write-grid{grid-template-columns:1fr}}
@@ -108,13 +112,16 @@
   .student .nm{font-size:14px;font-weight:600;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
     font-family:inherit;color:inherit;background:none;border:none;padding:0;text-align:left;cursor:pointer;min-width:0}
   .student .nm:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
-  .student .st-mark{width:9px;height:9px;border-radius:50%;background:var(--control-line);flex-shrink:0}
-  .student .st-mark.done{background:var(--strength)}
+  .st-mark{width:16px;height:16px;border-radius:50%;border:2px solid var(--control-line);background:transparent;flex-shrink:0;
+    display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;color:#fff;line-height:1}
+  .st-mark.done{background:var(--strength);border-color:var(--strength)}
   .student .x{opacity:0;transition:.13s;font-size:12px}
   .student:hover .x,.student:focus-within .x{opacity:1}
   .empty-note{font-size:12.5px;color:var(--ink-faint);font-style:italic;padding:8px 4px;line-height:1.45}
   #rosterFilter{flex:1;min-width:0}
-  .student .st-mark.attn{background:var(--growth)}
+  .st-mark.attn{background:var(--growth);border-color:var(--growth)}
+  .mark-legend{font-size:11px;color:var(--ink-faint);margin-top:4px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .mark-legend .st-mark{width:13px;height:13px;font-size:8px;border-width:1.5px;vertical-align:middle;margin-right:3px}
   .roster-count{font-size:11.5px;color:var(--ink-faint);margin-top:14px;border-top:1px dashed var(--line);padding-top:10px}
   .roster-issues{margin-top:10px;border:1px solid var(--growth-line);background:var(--growth-bg);border-radius:9px;padding:9px 11px}
   .roster-issues .ri-head{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--growth);margin-bottom:6px}
@@ -124,7 +131,7 @@
   /* ---------- Builder panel ---------- */
   .panel{padding:24px 30px 60px;max-width:1100px}
   .stu-head{display:flex;align-items:center;gap:14px;margin-bottom:6px;flex-wrap:wrap}
-  .stu-head .who{font-family:var(--serif);font-size:26px;font-weight:700}
+  .stu-head .who{font-family:var(--serif);font-size:26px;font-weight:700;margin:0}
   .pron-select{font-family:var(--sans);font-size:12.5px;font-weight:600;padding:6px 10px;border-radius:20px;border:1px solid var(--control-line);background:var(--card);color:var(--ink-soft);cursor:pointer}
   .stu-head .meta{font-size:12px;color:var(--ink-faint);letter-spacing:.05em}
   .nostu{padding:60px 30px;text-align:center;color:var(--ink-faint)}
@@ -138,7 +145,7 @@
   .section.strength > .sec-head{background:var(--strength-bg);border-color:var(--strength-line)}
   .section.growth > .sec-head{background:var(--growth-bg);border-color:var(--growth-line)}
   .section.other > .sec-head{background:rgba(21,122,135,.08);border-color:rgba(21,122,135,.22)}
-  .sec-head .tag{font-family:var(--serif);font-size:15.5px;font-weight:700}
+  .sec-head .tag{font-family:var(--serif);font-size:15.5px;font-weight:700;margin:0}
   .section.strength .sec-head .tag{color:var(--strength)}
   .section.growth .sec-head .tag{color:var(--growth)}
   .section.other .sec-head .tag{color:#126b77}   /* --l3 is 4.47:1 on this tint; darkened for AA */
@@ -197,7 +204,7 @@
     background:linear-gradient(180deg,#fffdf8,#fbf6ec);box-shadow:0 -4px 24px -14px rgba(40,34,20,.4),var(--shadow);overflow:hidden;
   }
   .output .o-head{display:flex;align-items:center;gap:12px;padding:11px 18px;border-bottom:1px solid var(--line);background:rgba(15,111,99,.06)}
-  .output .o-head .t{font-family:var(--serif);font-weight:700;font-size:14px;color:var(--accent-d)}
+  .output .o-head .t{font-family:var(--serif);font-weight:700;font-size:14px;color:var(--accent-d);margin:0}
   .output .o-head .stat{font-size:11.5px;color:var(--ink-faint);font-variant-numeric:tabular-nums}
   .output .o-head .tools{margin-left:auto;display:flex;gap:7px;align-items:center}
   .bul-sel{font-size:12px;padding:5px 7px;border:1px solid var(--control-line);border-radius:7px;background:var(--card);color:var(--ink-soft)}
@@ -257,7 +264,7 @@
   .add-line input.grow,.add-line textarea.grow{flex:1;min-width:160px}
   /* ---------- Help ---------- */
   .help-wrap{padding:30px 34px 70px;max-width:760px;font-size:14.5px;line-height:1.7;color:var(--ink)}
-  .help-wrap h1{font-family:var(--serif);font-size:26px;margin:0 0 4px}
+  .help-wrap h2.help-title{font-family:var(--serif);font-size:26px;margin:0 0 4px}
   .help-wrap .lead{color:var(--ink-soft);margin:0 0 24px}
   .help-wrap h3{font-family:var(--serif);font-size:18px;margin:26px 0 6px;color:var(--accent-d)}
   .help-wrap p{margin:8px 0}
@@ -275,9 +282,10 @@
   .share-label{ font-size:10px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--accent-d); }
   .data-group-label{ position:absolute; top:-8px; left:11px; padding:0 5px; background:var(--paper); font-size:9.5px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--ink-faint); }
   /* "Download copy" confirmation modal */
-  .modal-overlay{ position:fixed; inset:0; background:rgba(24,19,11,.5); display:flex; align-items:center; justify-content:center; z-index:1000; padding:22px; }
-  .modal-card{ background:var(--card); border:1px solid var(--line-strong); border-radius:15px; max-width:470px; padding:24px 26px; box-shadow:0 20px 60px rgba(24,19,11,.32); }
-  .modal-card h3{ margin:0 0 12px; font-size:19px; }
+  dialog.modal-card{ background:var(--card); color:var(--ink); border:1px solid var(--line-strong); border-radius:15px; width:min(470px, calc(100vw - 32px)); max-width:none; padding:0; box-shadow:0 20px 60px rgba(24,19,11,.32); }
+  dialog.modal-card::backdrop{ background:rgba(24,19,11,.5); }
+  .modal-inner{ padding:24px 26px; }
+  .modal-card h2{ margin:0 0 12px; font-size:19px; font-family:var(--serif); }
   .modal-card p{ margin:0 0 13px; line-height:1.55; }
   .modal-note{ font-size:13px; color:var(--ink-soft); }
   .modal-actions{ display:flex; gap:10px; flex-wrap:wrap; margin-top:4px; }
@@ -286,19 +294,25 @@
   .prompt-head{ display:flex; align-items:center; justify-content:space-between; gap:12px; padding:9px 13px; background:var(--paper2); border-bottom:1px solid var(--line); }
   .prompt-head .lbl{ font-size:11px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-soft); }
   .prompt-text{ margin:0; padding:14px 15px; max-height:360px; overflow:auto; white-space:pre-wrap; word-break:break-word; font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace; font-size:12px; line-height:1.5; color:var(--ink); background:var(--card); tab-size:2; }
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+    button.btn:hover,.stem-chip:hover,.lv:hover,.roster-issues .ri-name:hover{transform:none!important}
+  }
 </style>
 </head>
 <body>
+<a class="skip-link" href="#app">Skip to main content</a>
+<div id="srStatus" class="sr-only" role="status" aria-live="polite"></div>
 
 <header class="bar">
   <div class="brand">
-    <div class="title"><b>E-Marking</b></div>
+    <h1 class="title"><b>E-Marking</b></h1>
     <div class="sub" id="subline">Report Card Comments · v2026.06.17</div>
   </div>
-  <nav class="tabs">
-    <button class="tab active" data-tab="write">Write comments</button>
-    <button class="tab" data-tab="bank">Comment bank</button>
-    <button class="tab" data-tab="help">Help</button>
+  <nav class="tabs" role="tablist" aria-label="Sections">
+    <button class="tab active" role="tab" id="tabbtn-write" aria-controls="tab-write" aria-selected="true" data-tab="write">Write comments</button>
+    <button class="tab" role="tab" id="tabbtn-bank" aria-controls="tab-bank" aria-selected="false" tabindex="-1" data-tab="bank">Comment bank</button>
+    <button class="tab" role="tab" id="tabbtn-help" aria-controls="tab-help" aria-selected="false" tabindex="-1" data-tab="help">Help</button>
   </nav>
   <div class="bank-picker">
     <label for="subjectSel">Bank</label>
@@ -319,8 +333,9 @@
   </div>
 </header>
 
+<main id="app" tabindex="-1">
 <!-- ============ WRITE ============ -->
-<main id="tab-write" class="active">
+<section id="tab-write" class="tabpanel active" role="tabpanel" aria-labelledby="tabbtn-write">
   <div class="write-grid">
     <aside class="roster">
       <h2>Class list</h2>
@@ -343,22 +358,23 @@
       </div>
       <div class="student-list" id="studentList"></div>
       <div class="roster-count" id="rosterCount"></div>
+      <div class="mark-legend" aria-hidden="true"><span><span class="st-mark"></span>not started</span><span><span class="st-mark done">&#10003;</span>started</span><span><span class="st-mark attn">!</span>needs attention</span></div>
       <div id="rosterIssues"></div>
     </aside>
 
-    <section class="panel" id="builder"></section>
+    <section class="panel" id="builder" aria-label="Comment builder"></section>
   </div>
-</main>
+</section>
 
 <!-- ============ BANK ============ -->
-<main id="tab-bank">
+<section id="tab-bank" class="tabpanel" role="tabpanel" aria-labelledby="tabbtn-bank" hidden>
   <div class="bank-wrap" id="bankWrap"></div>
-</main>
+</section>
 
 <!-- ============ HELP ============ -->
-<main id="tab-help">
+<section id="tab-help" class="tabpanel" role="tabpanel" aria-labelledby="tabbtn-help" hidden>
   <div class="help-wrap">
-    <h1>How this works</h1>
+    <h2 class="help-title">How this works</h2>
     <p class="lead">A free, self-contained tool for building report-card comments. Open it from a web link or from a file on your computer — either way it runs entirely in your browser. Nothing you type is uploaded or stored online; your class list and comments stay with you.</p>
     <p style="margin:-6px 0 18px;color:var(--ink-faint);font-size:13px">E-Marking Comment Builder · Version 2026.06.17</p>
 
@@ -428,7 +444,7 @@
     <p class="modal-note" style="margin:-2px 0 9px">Anything you import is checked and cleaned automatically, so a slightly imperfect file won't break the tool — but give the result a quick read, since an AI can occasionally invent an assessment you didn't mention.</p>
     <div class="prompt-box">
       <div class="prompt-head"><span class="lbl">Prompt to copy</span><button class="btn sm" id="copyPromptBtn">Copy prompt</button></div>
-      <pre class="prompt-text" id="aiPromptText">You are helping a teacher build a "comment bank" for a tool called the E-Marking Comment Builder. Turn the teacher's material (at the very bottom) into ONE valid JSON object in the exact format shown below. Output only the JSON, with no commentary and no code fences, so it can be saved straight to a .json file and imported.
+      <pre class="prompt-text" id="aiPromptText" tabindex="0" role="region" aria-label="AI prompt text">You are helping a teacher build a "comment bank" for a tool called the E-Marking Comment Builder. Turn the teacher's material (at the very bottom) into ONE valid JSON object in the exact format shown below. Output only the JSON, with no commentary and no code fences, so it can be saved straight to a .json file and imported.
 
 HOW THE TOOL BUILDS A COMMENT
 The teacher never types whole sentences. They pick small pieces and the tool joins them, so you are writing those pieces. There are two kinds of lines:
@@ -525,6 +541,7 @@ THE TEACHER'S MATERIAL (the more you paste, the better the bank):
     <h3>Sharing the whole tool</h3>
     <p>To give someone the entire tool, send them this HTML file, or the web link if it's hosted — no accounts, no sign-in. They can start using it immediately and save their own work the same way you do.</p>
   </div>
+</section>
 </main>
 
 <script id="emarking-saved-data" type="application/json"></script>
@@ -1223,6 +1240,38 @@ function byId(arr,id){ return arr.find(x=>x.id===id); }
 function properName(s){ s=(s||"").trim(); return s ? s.charAt(0).toUpperCase()+s.slice(1) : ""; }
 function setDirty(){ dirty=true; document.getElementById("dirtyFlag").classList.add("show"); }
 
+/* Screen-reader announcement through the polite live region at the top of <body>.
+   Cleared first so the same message twice in a row is still read out. */
+let announceTimer=null;
+function announce(msg){
+  const el=document.getElementById("srStatus"); if(!el) return;
+  el.textContent=""; clearTimeout(announceTimer);
+  announceTimer=setTimeout(()=>{ el.textContent=msg; }, 60);
+}
+
+/* Modal dialogs use native <dialog>.showModal(): the browser traps focus, closes on
+   Escape and makes the page behind inert. We add: a name from the first heading,
+   close on backdrop click, removal from the DOM on close, and focus returned to
+   whatever opened the dialog. Content goes inside .modal-inner so a click that
+   lands on the <dialog> element itself can only be a backdrop click. */
+function openDialog(innerHTML, opts){
+  opts=opts||{};
+  const opener=document.activeElement;
+  const dlg=document.createElement("dialog"); dlg.className="modal-card";
+  if(opts.width) dlg.style.width="min("+opts.width+", calc(100vw - 32px))";
+  dlg.innerHTML='<div class="modal-inner">'+innerHTML+'</div>';
+  const h=dlg.querySelector("h2"); if(h){ h.id=uid("dlg"); dlg.setAttribute("aria-labelledby",h.id); }
+  document.body.appendChild(dlg);
+  dlg.addEventListener("click", e=>{ if(e.target===dlg) dlg.close(); });
+  dlg.addEventListener("close", ()=>{
+    dlg.remove();
+    if(opts.onClose) opts.onClose();
+    if(opener && opener.isConnected && opener!==document.body) opener.focus();
+  });
+  dlg.showModal();
+  return dlg;
+}
+
 // Active subject bank
 function B(){ return state.banks[state.meta.activeSubject]; }
 // A student's work for the active subject (created on demand)
@@ -1460,7 +1509,7 @@ function newSubject(){
   state.meta.activeSubject = name;
   setDirty(); render(); renderBank();
   // jump to the bank tab so they can build it
-  document.querySelector('.tab[data-tab="bank"]').click();
+  showTab("bank");
 }
 function renameSubject(oldName, newName){
   newName=(newName||"").trim();
@@ -1561,16 +1610,17 @@ function renderRoster(){
     const fullName = (properName(stu.first)+" "+stu.last).trim() || "(unnamed)";
     if(q && !fullName.toLowerCase().includes(q)) return;
     shown++;
-    const issues = studentHasContent(stu) ? studentLineIssues(stu) : [];
     const row = document.createElement("div");
     row.className = "student"+(stu.id===state.activeId?" active":"");
     row.dataset.id = stu.id;
     row.innerHTML =
-      '<span class="st-mark'+(studentHasContent(stu)?" done":"")+(issues.length?" attn":"")+'" title="'+(issues.length?"Needs attention":(studentHasContent(stu)?"Started":"Not started"))+'"></span>'+
+      '<span class="st-mark" aria-hidden="true"></span>'+
       '<button type="button" class="nm"></button>'+
       '<button type="button" class="btn danger sm x" title="Remove">✕</button>';
     const nmBtn = row.querySelector(".nm");
     nmBtn.textContent = fullName;
+    const srSt=document.createElement("span"); srSt.className="sr-only st-text"; nmBtn.appendChild(srSt);
+    paintStatus(row, stu);
     nmBtn.dataset.fkey = "stu:"+stu.id;
     if(stu.id===state.activeId) nmBtn.setAttribute("aria-current","true");
     const xBtn = row.querySelector(".x");
@@ -1644,7 +1694,7 @@ function renderBuilder(){
   const head = document.createElement("div");
   head.className = "stu-head";
   head.innerHTML =
-    '<span class="who">'+esc((properName(stu.first)+" "+stu.last).trim()||"(unnamed)")+'</span>'+
+    '<h2 class="who">'+esc((properName(stu.first)+" "+stu.last).trim()||"(unnamed)")+'</h2>'+
     '<select class="pron-select" id="pronEdit" aria-label="How to refer to '+esc((properName(stu.first)+" "+stu.last).trim()||"this student")+'">'+
       '<option value="name"'+(stu.pronoun==="name"?" selected":"")+'>name only</option>'+
       '<option value="she"'+(stu.pronoun==="she"?" selected":"")+'>she / her</option>'+
@@ -1666,7 +1716,7 @@ function renderBuilder(){
   const noteSec = document.createElement("div");
   noteSec.className = "section";
   noteSec.innerHTML =
-    '<div class="sec-head"><span class="tag" style="color:var(--ink-soft)">Additional note</span>'+
+    '<div class="sec-head"><h3 class="tag" style="color:var(--ink-soft)">Additional note</h3>'+
     '<span class="hint">optional — appended to the end (e.g. an individual-plan goal or a holistic remark)</span></div>'+
     '<div class="note-box"><div class="lbl"><span>You can use {name} and {their} here.</span></div>'+
     '<textarea id="noteBox" aria-label="Additional note" placeholder="Anything custom for this student…"></textarea></div>';
@@ -1681,16 +1731,27 @@ function renderBuilder(){
   renderRosterMarkOnly();   // adding/removing a row changes the student's status dot and the started count
 }
 
+/* A student's status for the active subject, shown by shape + symbol + text, not colour alone:
+   hollow ring = not started, ✓ = started, ! = needs attention. */
+function studentStatus(stu){
+  const started=!!studentHasContent(stu);
+  const issues=started ? studentLineIssues(stu) : [];
+  if(issues.length) return {cls:"attn", glyph:"!", label:"needs attention"};
+  if(started) return {cls:"done", glyph:"\u2713", label:"started"};
+  return {cls:"", glyph:"", label:"not started"};
+}
+function paintStatus(row, stu){
+  const st=studentStatus(stu);
+  const mark=row.querySelector(".st-mark");
+  mark.className="st-mark"+(st.cls?" "+st.cls:""); mark.textContent=st.glyph; mark.title=st.label.charAt(0).toUpperCase()+st.label.slice(1);
+  const t=row.querySelector(".st-text"); if(t) t.textContent=", "+st.label;
+}
 function renderRosterMarkOnly(){
   // light update of the active student's marker without a full roster rebuild (keeps note focus)
   const stu = active(); if(!stu) return;
   const row = document.querySelector('#studentList .student[data-id="'+stu.id+'"]');
   if(row){
-    const mark = row.querySelector(".st-mark");
-    const issues = studentHasContent(stu) ? studentLineIssues(stu) : [];
-    mark.classList.toggle("done", studentHasContent(stu));
-    mark.classList.toggle("attn", issues.length>0);
-    mark.title = issues.length ? "Needs attention" : (studentHasContent(stu) ? "Started" : "Not started");
+    paintStatus(row, stu);
   }
   updateRosterCount();
   renderRosterIssues();
@@ -1704,8 +1765,8 @@ function buildSection(kind, stu){
   const title = isS ? "Areas of Strength" : "Areas for Growth";
   const hint = isS ? "stem · proficiency · evidence" : "stem · proficiency · next step";
   sec.innerHTML =
-    '<div class="sec-head"><span class="tag">'+title+'</span><span class="hint">'+hint+'</span>'+
-    '<span class="count">'+arr.length+'</span></div>'+
+    '<div class="sec-head"><h3 class="tag">'+title+'</h3><span class="hint">'+hint+'</span>'+
+    '<span class="count" aria-label="'+arr.length+(arr.length===1?' line':' lines')+'">'+arr.length+'</span></div>'+
     '<div class="rows"></div>'+
     '<div class="add-comment"><button type="button" class="btn sm" data-fkey="add:'+kind+'">+ Add '+(isS?"strength":"growth")+'</button></div>';
   const rowsEl = sec.querySelector(".rows");
@@ -1723,7 +1784,7 @@ function buildOtherSection(stu){
   const sec = document.createElement("div");
   sec.className = "section other";
   sec.innerHTML =
-    '<div class="sec-head"><span class="tag">Other comments</span>'+
+    '<div class="sec-head"><h3 class="tag">Other comments</h3>'+
     '<span class="hint">NATR · NER · EAL — standalone indicator statements</span>'+
     '<span class="count">'+arr.length+'</span></div>'+
     '<div class="rows"></div>'+
@@ -2004,7 +2065,7 @@ function updateRowPreview(){
 function renderOutputShell(){
   const o=document.createElement("div"); o.className="output";
   o.innerHTML =
-    '<div class="o-head"><span class="t">Finished comment</span><span class="stat" id="oStat"></span>'+
+    '<div class="o-head"><h3 class="t">Finished comment</h3><span class="stat" id="oStat"></span>'+
     '<span class="tools">'+
       '<span class="copied" id="copiedMsg">Copied ✓</span>'+
       '<button class="btn sm" id="prevStuBtn" title="Previous student" aria-label="Previous student" data-ffb="#nextStuBtn">‹ Prev</button>'+
@@ -2017,14 +2078,22 @@ function renderOutputShell(){
       '<button class="btn sm" id="copyAllBtn">Copy all</button>'+
       '<button class="btn primary sm" id="copyBtn">Copy comment</button>'+
     '</span></div>'+
-    '<div class="o-body"><pre class="comment" id="oBody"></pre></div>';
+    '<div class="o-body" tabindex="0" role="region" aria-label="Finished comment text"><pre class="comment" id="oBody"></pre></div>';
   o.querySelector("#bulSel").value = state.meta.bullet;
   o.querySelector("#bulSel").addEventListener("change", e=>{ state.meta.bullet=e.target.value; setDirty(); renderOutput(); });
   o.querySelector("#copyBtn").addEventListener("click", copyCurrent);
   o.querySelector("#copyAllBtn").addEventListener("click", copyAll);
+  observeOutputHeight(o);
   o.querySelector("#prevStuBtn").addEventListener("click", ()=>gotoStudent(-1));
   o.querySelector("#nextStuBtn").addEventListener("click", ()=>gotoStudent(1));
   return o;
+}
+let outRO=null;
+function observeOutputHeight(el){
+  const set=()=>document.documentElement.style.setProperty("--out-h", el.isConnected ? el.offsetHeight+"px" : "0px");
+  if(outRO) outRO.disconnect();
+  if(window.ResizeObserver){ outRO=new ResizeObserver(set); outRO.observe(el); }
+  setTimeout(set,0);
 }
 /* Move to the student delta places away in roster order (used by the ‹ Prev / Next › stepper). */
 function gotoStudent(delta){
@@ -2034,6 +2103,8 @@ function gotoStudent(delta){
   if(ni<0 || ni>=state.students.length) return;
   state.activeId=state.students[ni].id;
   render();
+  const stu=active();
+  announce("Now writing for "+((properName(stu.first)+" "+stu.last).trim()||"unnamed student")+", "+(ni+1)+" of "+state.students.length);
 }
 function updateStepper(){
   const prev=document.getElementById("prevStuBtn"), next=document.getElementById("nextStuBtn"), pos=document.getElementById("oPos");
@@ -2056,7 +2127,7 @@ function renderOutput(){
   const words = (txt.trim().match(/\S+/g)||[]).length;
   stat.textContent = words+" words · "+txt.length+" characters";
 }
-function flashCopied(){ const m=document.getElementById("copiedMsg"); if(!m) return; m.classList.add("show"); setTimeout(()=>m.classList.remove("show"),1400); }
+function flashCopied(){ announce("Copied to clipboard"); const m=document.getElementById("copiedMsg"); if(!m) return; m.classList.add("show"); setTimeout(()=>m.classList.remove("show"),1400); }
 function doCopy(text){
   if(navigator.clipboard && navigator.clipboard.writeText){
     navigator.clipboard.writeText(text).then(flashCopied, ()=>fallbackCopy(text));
@@ -2096,6 +2167,7 @@ function renderBank(){
 function renderBankInner(){
   const w=document.getElementById("bankWrap");
   w.innerHTML =
+    '<h2 class="sr-only">Comment bank editor: '+esc(state.meta.activeSubject)+'</h2>'+
     '<div class="bank-title">'+
       '<input id="subjNameInput" value="'+esc(state.meta.activeSubject)+'" title="Rename this comment bank" aria-label="Bank name">'+
       '<span class="bank-title-suffix">Comment Bank</span>'+
@@ -2704,17 +2776,15 @@ function parseRosterLines(text, lastFirst){
   return rows;
 }
 function openBulkAdd(){
-  const ov=document.createElement("div"); ov.className="modal-overlay";
-  ov.innerHTML='<div class="modal-card" role="dialog" aria-modal="true" style="max-width:520px">'
-    +'<h3>Add several students</h3>'
+  const ov=openDialog(''
+    +'<h2>Add several students</h2>'
     +'<p class="modal-note" style="margin-bottom:6px">Paste one student per line. Either a plain name, or columns copied straight from a spreadsheet (First, Last, Pronouns — tabs between them). A line with a comma is read as &ldquo;Last, First&rdquo; automatically.</p>'
     +'<p class="modal-note" style="margin:0 0 10px;color:var(--ink-faint)">Examples: <code>Jordan Lee</code> &nbsp;·&nbsp; <code>Lee, Jordan</code> &nbsp;·&nbsp; <code>Jordan&nbsp;⇥&nbsp;Lee&nbsp;⇥&nbsp;she/her</code></p>'
     +'<textarea id="bulkText" style="width:100%;min-height:160px;font-family:var(--sans);font-size:13px;padding:10px 12px;border:1px solid var(--control-line);border-radius:9px;background:var(--card);color:var(--ink);resize:vertical;line-height:1.5" aria-label="Student names, one per line" placeholder="Jordan Lee&#10;Alex Chen&#10;Priya Sharma"></textarea>'
     +'<label style="display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--ink-soft);font-weight:600;margin:8px 0 4px;cursor:pointer"><input type="checkbox" id="bulkLastFirst"> My comma-free lines are last name first (e.g. &ldquo;Lee Jordan&rdquo;)</label>'
     +'<p class="modal-note" id="bulkPreview" style="color:var(--ink-faint);min-height:18px;margin:4px 0 8px"></p>'
-    +'<div class="modal-actions"><button class="btn primary" id="bulkGo">Add students</button><button class="btn" id="bulkCancel">Cancel</button></div></div>';
-  document.body.appendChild(ov);
-  const close=()=>ov.remove();
+    +'<div class="modal-actions"><button class="btn primary" id="bulkGo">Add students</button><button class="btn" id="bulkCancel">Cancel</button></div>', {width:'520px'});
+  const close=()=>ov.close();
   const ta=ov.querySelector("#bulkText");
   const lf=ov.querySelector("#bulkLastFirst");
   const prev=ov.querySelector("#bulkPreview");
@@ -2728,7 +2798,6 @@ function openBulkAdd(){
   };
   ta.addEventListener("input", refresh);
   lf.addEventListener("change", refresh);
-  ov.addEventListener("click", e=>{ if(e.target===ov) close(); });
   ov.querySelector("#bulkCancel").addEventListener("click", close);
   ov.querySelector("#bulkGo").addEventListener("click", ()=>{
     const rows=parseRosterLines(ta.value, lf.checked);
@@ -2742,8 +2811,9 @@ function openBulkAdd(){
     if(firstNewId && !active()) state.activeId=firstNewId;
     const rf=document.getElementById("rosterFilter"); if(rf) rf.value="";   // show everyone, including the new arrivals
     setDirty(); close(); render();
+    announce("Added "+rows.length+(rows.length===1?" student":" students"));
   });
-  setTimeout(()=>ta.focus(),30);
+  ta.focus();
 }
 
 
@@ -2799,17 +2869,14 @@ function submitBank(){
   showSubmitModal(buildSubmissionIssueURL((state.meta.activeSubject||"bank").trim()), json);
 }
 function showSubmitModal(issueUrl, json){
-  const ov=document.createElement("div"); ov.className="modal-overlay";
-  ov.innerHTML='<div class="modal-card" role="dialog" aria-modal="true">'
-    +'<h3>Submit this bank to the project</h3>'
+  const ov=openDialog(''
+    +'<h2>Submit this bank to the project</h2>'
     +'<p>This subject’s bank JSON has been <b>copied to your clipboard</b>. A GitHub page will open so the maintainer can review it — if approved, it ships as a built-in bank for everyone.</p>'
     +'<p class="modal-note">1) Sign in to GitHub if asked. &nbsp; 2) Paste (Ctrl/Cmd-V) <b>between the two ``` lines</b> in the issue body. &nbsp; 3) Submit the issue.</p>'
     +'<p class="modal-note">Nothing is sent automatically — this only opens a pre-filled issue. If pasting doesn’t work, copy the text below by hand:</p>'
-    +'<textarea readonly style="width:100%;height:110px;font-family:ui-monospace,monospace;font-size:11px">'+esc(json)+'</textarea>'
-    +'<div class="modal-actions"><button class="btn primary" id="sOpen">Open the GitHub submission page</button><button class="btn" id="sClose">Close</button></div></div>';
-  document.body.appendChild(ov);
-  const close=()=>ov.remove();
-  ov.addEventListener("click",e=>{ if(e.target===ov) close(); });
+    +'<textarea readonly aria-label="Bank JSON to paste into the GitHub issue" style="width:100%;height:110px;font-family:ui-monospace,monospace;font-size:11px">'+esc(json)+'</textarea>'
+    +'<div class="modal-actions"><button class="btn primary" id="sOpen">Open the GitHub submission page</button><button class="btn" id="sClose">Close</button></div>', {});
+  const close=()=>ov.close();
   ov.querySelector("#sClose").addEventListener("click",close);
   ov.querySelector("#sOpen").addEventListener("click",()=>{ window.open(issueUrl,"_blank"); });
   setTimeout(()=>{ const t=ov.querySelector("textarea"); if(t) t.select(); },30);   // make manual copy easy
@@ -2841,14 +2908,32 @@ function importBank(file){
   };
   r.readAsText(file);
 }
+/* Tabs follow the WAI-ARIA tabs pattern: one tab in the Tab order (roving
+   tabindex), Left/Right/Home/End move between tabs, inactive panels are hidden. */
+function showTab(id){
+  document.querySelectorAll(".tab").forEach(x=>{
+    const on = x.dataset.tab===id;
+    x.classList.toggle("active", on);
+    x.setAttribute("aria-selected", on?"true":"false");
+    x.tabIndex = on ? 0 : -1;
+  });
+  document.querySelectorAll(".tabpanel").forEach(m=>{
+    const on = m.id==="tab-"+id;
+    m.classList.toggle("active", on);
+    m.hidden = !on;
+  });
+  if(id==="bank") renderBank();
+}
 document.querySelectorAll(".tab").forEach(t=>{
-  t.addEventListener("click", ()=>{
-    document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));
-    document.querySelectorAll("main").forEach(m=>m.classList.remove("active"));
-    t.classList.add("active");
-    const id=t.dataset.tab;
-    document.getElementById("tab-"+id).classList.add("active");
-    if(id==="bank") renderBank();
+  t.addEventListener("click", ()=>showTab(t.dataset.tab));
+  t.addEventListener("keydown", e=>{
+    const tabs=[...document.querySelectorAll(".tab")], i=tabs.indexOf(t);
+    let n=null;
+    if(e.key==="ArrowRight") n=tabs[(i+1)%tabs.length];
+    else if(e.key==="ArrowLeft") n=tabs[(i-1+tabs.length)%tabs.length];
+    else if(e.key==="Home") n=tabs[0];
+    else if(e.key==="End") n=tabs[tabs.length-1];
+    if(n){ e.preventDefault(); showTab(n.dataset.tab); n.focus(); }
   });
 });
 document.getElementById("addStudent").addEventListener("click", addFromForm);
@@ -2916,15 +3001,12 @@ function downloadCopy(){
   showCopyModal(filled);
 }
 function showCopyModal(filledHTML){
-  const ov=document.createElement("div"); ov.className="modal-overlay";
-  ov.innerHTML='<div class="modal-card" role="dialog" aria-modal="true">'
-    +'<h3>Saved a fresh copy \u2713</h3>'
+  const ov=openDialog(''
+    +'<h2>Saved a fresh copy \u2713</h2>'
     +'<p>A new copy of this app \u2014 with <b>every change baked in</b> \u2014 just downloaded to this computer. Open that file next time and your work will already be there; no separate data file needed.</p>'
     +'<p class="modal-note">Browsers don\u2019t allow this page to close itself or open the saved file for you. You can keep working here and save again whenever you like, or jump straight into the fresh copy now \u2014 then close this tab.</p>'
-    +'<div class="modal-actions"><button class="btn primary" id="mOpen">Open the new copy in a new tab</button><button class="btn" id="mStay">Stay on this tab</button></div></div>';
-  document.body.appendChild(ov);
-  const close=()=>ov.remove();
-  ov.addEventListener("click",e=>{ if(e.target===ov) close(); });
+    +'<div class="modal-actions"><button class="btn primary" id="mOpen">Open the new copy in a new tab</button><button class="btn" id="mStay">Stay on this tab</button></div>', {});
+  const close=()=>ov.close();
   ov.querySelector("#mStay").addEventListener("click",close);
   ov.querySelector("#mOpen").addEventListener("click",()=>{
     window.open(URL.createObjectURL(new Blob([filledHTML],{type:"text/html"})),"_blank");  // leave the URL alive so the new tab can load
