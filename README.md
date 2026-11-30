@@ -32,6 +32,14 @@ Three tabs: **Write comments** (class roster + comment builder), **Comment bank*
 picker switches subjects; nine subject banks ship by default. See the in-app
 **Help** tab for a full walkthrough.
 
+Built for working through a whole class quickly: **Copy & next** (or
+<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>X</kbd>) copies a comment and moves to the next
+student; **Apply to…** puts the same line on several students; the class list can be
+filtered by status and sorted A–Z; **All comments…** copies every comment as text or
+spreadsheet columns, downloads a CSV, or prints them; every removal can be undone; and
+**⚙ Settings** has a comment-length limit, dark mode and larger text. The app is
+keyboard- and screen-reader-accessible (WCAG 2.2 AA checks with axe-core pass).
+
 ## Contributing a comment bank
 
 In the app, open the **Comment bank** tab and click **Submit this bank to the project**.

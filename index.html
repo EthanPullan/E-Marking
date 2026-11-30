@@ -4,6 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>E-Marking — Report Card Comments</title>
+<script>
+/* Display preferences (theme, text size) for this browser, applied before the page paints. */
+(function(){ try{ var p=JSON.parse(localStorage.getItem("emarking:prefs:v1")||"{}")||{}, r=document.documentElement;
+  if(p.theme==="light"||p.theme==="dark") r.setAttribute("data-theme",p.theme);
+  if(p.textSize && p.textSize!=="1") r.style.zoom=p.textSize; }catch(e){} })();
+</script>
 <style>
   :root{
     --paper:#f6f1e6; --paper2:#efe6d4; --card:#fffdf8;
@@ -15,9 +21,45 @@
     --growth:#8f5710; --growth-bg:#f7efdf; --growth-line:#e6d4ab;
     --danger:#a23b2e;
     --l4:#1f7a4d; --l3:#157a87; --l2:#946b0e; --l1:#b1543f;
+    --paper-hi:#fbf7ee; --bar-bg1:rgba(255,253,248,.96); --bar-bg2:rgba(248,243,233,.92); --roster-tint:rgba(255,253,248,.5);
+    --out-bg1:#fffdf8; --out-bg2:#fbf6ec; --warn-bg:#fcf6e9; --other-tag:#126b77;
+    --accent-hover:#0a514a; --focus:#0f6f63; --focus-soft:rgba(15,111,99,.35);
+    --on-status:#fff; --hover:rgba(40,34,20,.045); --toast-line:rgba(255,255,255,.45);
+    color-scheme:light;
     --serif:Georgia,'Iowan Old Style','Palatino Linotype','Book Antiqua','Times New Roman',serif;
     --sans:ui-sans-serif,-apple-system,'Segoe UI',Roboto,system-ui,sans-serif;
     --shadow:0 1px 2px rgba(40,34,20,.06),0 8px 24px -12px rgba(40,34,20,.18);
+  }
+  /* Dark theme: the teacher's choice in Settings, or the computer's setting when "Match my computer". */
+  :root[data-theme="dark"]{
+    --paper:#191815; --paper2:#131210; --card:#23211d; --paper-hi:#211f1b;
+    --ink:#ece6da; --ink-soft:#c8c1b2; --ink-faint:#a7a193;
+    --line:#3a3730; --line-strong:#4b473e; --control-line:#8a8373;
+    --accent:#0f6f63; --accent-d:#7fd3c4; --accent-hover:#0b5a50; --focus:#5cc8b6; --focus-soft:rgba(92,200,182,.5);
+    --strength:#74c99a; --strength-bg:#1d2e23; --strength-line:#2e5039;
+    --growth:#e2ad66; --growth-bg:#33291a; --growth-line:#5e4a2c;
+    --danger:#f08b7d; --other-tag:#7dcad6; --on-status:#14130f;
+    --bar-bg1:rgba(35,33,29,.97); --bar-bg2:rgba(27,26,23,.95); --roster-tint:rgba(35,33,29,.5);
+    --out-bg1:#23211d; --out-bg2:#1e1c19; --warn-bg:#2e2617;
+    --hover:rgba(255,255,255,.06); --toast-line:rgba(0,0,0,.4);
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px -12px rgba(0,0,0,.6);
+    color-scheme:dark;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+    --paper:#191815; --paper2:#131210; --card:#23211d; --paper-hi:#211f1b;
+    --ink:#ece6da; --ink-soft:#c8c1b2; --ink-faint:#a7a193;
+    --line:#3a3730; --line-strong:#4b473e; --control-line:#8a8373;
+    --accent:#0f6f63; --accent-d:#7fd3c4; --accent-hover:#0b5a50; --focus:#5cc8b6; --focus-soft:rgba(92,200,182,.5);
+    --strength:#74c99a; --strength-bg:#1d2e23; --strength-line:#2e5039;
+    --growth:#e2ad66; --growth-bg:#33291a; --growth-line:#5e4a2c;
+    --danger:#f08b7d; --other-tag:#7dcad6; --on-status:#14130f;
+    --bar-bg1:rgba(35,33,29,.97); --bar-bg2:rgba(27,26,23,.95); --roster-tint:rgba(35,33,29,.5);
+    --out-bg1:#23211d; --out-bg2:#1e1c19; --warn-bg:#2e2617;
+    --hover:rgba(255,255,255,.06); --toast-line:rgba(0,0,0,.4);
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px -12px rgba(0,0,0,.6);
+    color-scheme:dark;
+    }
   }
   *{box-sizing:border-box}
   html,body{margin:0;padding:0}
@@ -26,7 +68,7 @@
     font-family:var(--sans); color:var(--ink); line-height:1.5;
     background:
       repeating-linear-gradient(0deg,transparent,transparent 31px,rgba(120,105,70,.045) 31px,rgba(120,105,70,.045) 32px),
-      radial-gradient(120% 80% at 80% -10%,#fbf7ee 0%,var(--paper) 45%,var(--paper2) 100%);
+      radial-gradient(120% 80% at 80% -10%,var(--paper-hi) 0%,var(--paper) 45%,var(--paper2) 100%);
     background-attachment:fixed;
     min-height:100vh;
   }
@@ -35,7 +77,7 @@
     position:sticky; top:0; z-index:40;
     display:flex; align-items:center; gap:18px; flex-wrap:wrap;
     padding:14px 26px; border-bottom:1px solid var(--line-strong);
-    background:linear-gradient(180deg,rgba(255,253,248,.96),rgba(248,243,233,.92));
+    background:linear-gradient(180deg,var(--bar-bg1),var(--bar-bg2));
     backdrop-filter:blur(6px);
   }
   .brand{display:flex;flex-direction:column;line-height:1.05}
@@ -68,7 +110,7 @@
     box-shadow:0 12px 34px rgba(24,19,11,.35);font-size:13.5px}
   .toast[hidden]{display:none}
   .toast .toast-msg{flex:1}
-  .toast .btn{background:transparent;color:var(--card);border-color:rgba(255,255,255,.45)}
+  .toast .btn{background:transparent;color:var(--card);border-color:var(--toast-line)}
   .toast .btn:hover{color:var(--card);border-color:var(--card);background:rgba(255,255,255,.08)}
   .toast .btn:focus-visible{outline-color:var(--card)}
   .settings-sec{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
@@ -83,9 +125,9 @@
   }
   button.btn:hover{border-color:var(--accent);color:var(--accent-d);transform:translateY(-1px)}
   button.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
-  button.btn.primary:hover{background:var(--accent-d)}
+  button.btn.primary:hover{background:var(--accent-hover);border-color:var(--accent-hover);color:#fff}
   button.btn.ghost{background:transparent;border-color:transparent;color:var(--ink-soft)}
-  button.btn.ghost:hover{background:rgba(40,34,20,.05);color:var(--ink)}
+  button.btn.ghost:hover{background:var(--hover);color:var(--ink)}
   button.btn.sm{padding:5px 9px;font-size:12px}
   button.btn.danger{color:var(--danger);border-color:transparent;background:transparent}
   button.btn.danger:hover{background:rgba(162,59,46,.08);border-color:rgba(162,59,46,.3)}
@@ -104,7 +146,7 @@
     border-right:1px solid var(--line);
     position:sticky; top:var(--bar-h,64px); height:calc(100vh - var(--bar-h,64px));
     display:flex; flex-direction:column; overflow:hidden;
-    padding:20px 18px;background:linear-gradient(180deg,rgba(255,253,248,.5),transparent 320px);
+    padding:20px 18px;background:linear-gradient(180deg,var(--roster-tint),transparent 320px);
   }
   @media(max-width:880px){aside.roster{border-right:none;border-bottom:1px solid var(--line);min-height:0;position:static;height:auto;display:block;overflow:visible}}
   .roster h2,.panel h2{font-family:var(--serif);font-size:15px;margin:0 0 12px;letter-spacing:.2px}
@@ -113,23 +155,37 @@
     flex:1;min-width:0;font-family:var(--sans);font-size:13px;padding:8px 10px;
     border:1px solid var(--control-line);border-radius:8px;background:var(--card);color:var(--ink);
   }
-  input:focus,select:focus,textarea:focus{outline:2px solid rgba(15,111,99,.35);outline-offset:1px;border-color:var(--accent)}
-  button:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--focus-soft);outline-offset:1px;border-color:var(--focus)}
+  button:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
   .pron-mini{font-family:var(--sans);font-size:12.5px;padding:7px 8px;border:1px solid var(--control-line);border-radius:8px;background:var(--card);color:var(--ink-soft)}
   .student-list{display:flex;flex-direction:column;gap:4px;margin-top:10px;flex:0 1 auto;min-height:0;overflow-y:auto}
   .student{
     display:flex;align-items:center;gap:9px;padding:9px 11px;border-radius:9px;cursor:pointer;
     border:1px solid transparent;transition:.13s;
   }
-  .student:hover{background:rgba(40,34,20,.04)}
-  .student.active{background:var(--card);border-color:var(--accent);box-shadow:var(--shadow)}
+  .student:hover{background:var(--hover)}
+  .student.active{background:var(--card);border-color:var(--focus);box-shadow:var(--shadow)}
   .student .nm{font-size:14px;font-weight:600;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
     font-family:inherit;color:inherit;background:none;border:none;padding:0;text-align:left;cursor:pointer;min-width:0}
-  .student .nm:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
+  .student .nm:focus-visible{outline:2px solid var(--focus);outline-offset:3px;border-radius:4px}
   .st-mark{width:16px;height:16px;border-radius:50%;border:2px solid var(--control-line);background:transparent;flex-shrink:0;
-    display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;color:#fff;line-height:1}
+    display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;color:var(--on-status);line-height:1}
   .st-mark.done{background:var(--strength);border-color:var(--strength)}
   .student .x{opacity:0;transition:.13s;font-size:12px}
+  .row-actions{display:flex;gap:5px;align-items:center;flex-wrap:wrap}
+  .row-actions .move{padding:5px 8px;min-width:30px}
+  button.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+  .crow-preview{font-family:var(--serif);font-size:14px;line-height:1.55;padding:9px 12px;background:var(--paper);border:1px solid var(--line);border-radius:9px;margin:0 0 12px}
+  .apply-list{border:1px solid var(--line);border-radius:10px;padding:8px 12px 10px;margin:0}
+  .apply-list legend{font-size:12px;font-weight:700;color:var(--ink-soft);padding:0 4px}
+  .apply-scroll{max-height:240px;overflow:auto;display:flex;flex-direction:column;gap:2px;margin-top:4px}
+  .apply-item{display:flex;align-items:center;gap:8px;padding:5px 4px;font-size:13.5px;cursor:pointer;border-radius:6px}
+  .apply-item:hover{background:var(--hover)}
+  .apply-item.dup{color:var(--ink-faint);cursor:default}
+  .dup-note{font-size:12px}
+  .o-warn{padding:8px 18px;border-bottom:1px solid var(--growth-line);background:var(--growth-bg);color:var(--growth);font-size:12.5px;font-weight:600}
+  .o-warn[hidden]{display:none}
+  .stat.over{color:var(--growth);font-weight:700}
   .student:hover .x,.student:focus-within .x{opacity:1}
   .empty-note{font-size:12.5px;color:var(--ink-faint);font-style:italic;padding:8px 4px;line-height:1.45}
   #rosterFilter{flex:1;min-width:0}
@@ -162,7 +218,7 @@
   .sec-head .tag{font-family:var(--serif);font-size:15.5px;font-weight:700;margin:0}
   .section.strength .sec-head .tag{color:var(--strength)}
   .section.growth .sec-head .tag{color:var(--growth)}
-  .section.other .sec-head .tag{color:#126b77}   /* --l3 is 4.47:1 on this tint; darkened for AA */
+  .section.other .sec-head .tag{color:var(--other-tag)}   /* --l3 is only 4.47:1 on this tint */
   .stem-chips{display:flex;flex-wrap:wrap;gap:6px}
   .stem-chip{
     font-family:var(--sans);font-size:12.5px;font-weight:600;padding:7px 12px;border-radius:18px;
@@ -199,7 +255,7 @@
     font-family:var(--serif);font-size:14px;color:var(--ink);line-height:1.55;
     padding:9px 12px;background:var(--paper);border-radius:9px;border:1px solid var(--line);
   }
-  .crow .preview.warn{border-color:var(--growth-line);background:#fcf6e9}
+  .crow .preview.warn{border-color:var(--growth-line);background:var(--warn-bg)}
   .crow .custom-other{
     width:100%;min-height:54px;font-family:var(--serif);font-size:13.5px;padding:9px 12px;
     border:1px solid var(--control-line);border-radius:9px;background:var(--card);color:var(--ink);resize:vertical;line-height:1.5;
@@ -215,14 +271,15 @@
   /* ---------- Output ---------- */
   .output{
     position:sticky;bottom:0;margin-top:26px;border:1.5px solid var(--accent);border-radius:14px;
-    background:linear-gradient(180deg,#fffdf8,#fbf6ec);box-shadow:0 -4px 24px -14px rgba(40,34,20,.4),var(--shadow);overflow:hidden;
+    background:linear-gradient(180deg,var(--out-bg1),var(--out-bg2));box-shadow:0 -4px 24px -14px rgba(40,34,20,.4),var(--shadow);overflow:hidden;
   }
-  .output .o-head{display:flex;align-items:center;gap:12px;padding:11px 18px;border-bottom:1px solid var(--line);background:rgba(15,111,99,.06)}
+  .output .o-head{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;padding:11px 18px;border-bottom:1px solid var(--line);background:rgba(15,111,99,.06)}
   .output .o-head .t{font-family:var(--serif);font-weight:700;font-size:14px;color:var(--accent-d);margin:0}
   .output .o-head .stat{font-size:11.5px;color:var(--ink-faint);font-variant-numeric:tabular-nums}
-  .output .o-head .tools{margin-left:auto;display:flex;gap:7px;align-items:center}
+  .output .o-head .tools{margin-left:auto;display:flex;gap:7px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+  .output .o-head .btn{white-space:nowrap}
   .bul-sel{font-size:12px;padding:5px 7px;border:1px solid var(--control-line);border-radius:7px;background:var(--card);color:var(--ink-soft)}
-  .o-body{padding:16px 20px;max-height:300px;overflow:auto}
+  .o-body{padding:16px 20px;max-height:min(300px, 32vh);overflow:auto}
   pre.comment{
     margin:0;font-family:var(--serif);font-size:14.5px;line-height:1.62;white-space:pre-wrap;color:var(--ink);
   }
@@ -290,7 +347,7 @@
   .hide{display:none!important}
 
   /* grouped save/load controls */
-  .data-group{ display:inline-flex; align-items:center; gap:7px; padding:8px 10px; border:1px solid var(--line-strong); border-radius:11px; background:rgba(40,34,20,.025); position:relative; }
+  .data-group{ display:inline-flex; align-items:center; gap:7px; padding:8px 10px; border:1px solid var(--line-strong); border-radius:11px; background:var(--hover); position:relative; }
   /* per-bank share controls on the Comment bank page */
   .share-bank{ display:inline-flex; align-items:center; gap:8px; flex-wrap:wrap; margin:2px 0 14px; padding:8px 12px; border:1px dashed var(--line-strong); border-radius:11px; background:rgba(15,111,99,.045); }
   .share-label{ font-size:10px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--accent-d); }
@@ -303,6 +360,18 @@
   .modal-card p{ margin:0 0 13px; line-height:1.55; }
   .modal-note{ font-size:13px; color:var(--ink-soft); }
   .modal-actions{ display:flex; gap:10px; flex-wrap:wrap; margin-top:4px; }
+  .all-actions{ display:grid; grid-template-columns:auto 1fr; gap:10px 12px; align-items:center; }
+  .all-actions .modal-note{ margin:0; }
+  #printArea{ display:none; }
+  @media print{
+    body.printing > *:not(#printArea){ display:none !important; }
+    body.printing{ background:#fff !important; }
+    body.printing #printArea{ display:block; color:#000; font-family:Georgia,serif; }
+    #printArea h1{ font-size:18pt; margin:0 0 12pt; }
+    #printArea section{ break-inside:avoid; border-top:1px solid #999; padding:8pt 0; }
+    #printArea h2{ font-size:13pt; margin:0 0 4pt; }
+    #printArea pre{ white-space:pre-wrap; font-family:Georgia,serif; font-size:11pt; line-height:1.45; margin:0; }
+  }
   /* Copy-paste AI prompt box (Help) */
   .prompt-box{ border:1px solid var(--line-strong); border-radius:11px; overflow:hidden; margin:12px 0 18px; background:var(--card); box-shadow:var(--shadow); }
   .prompt-head{ display:flex; align-items:center; justify-content:space-between; gap:12px; padding:9px 13px; background:var(--paper2); border-bottom:1px solid var(--line); }
@@ -368,6 +437,19 @@
         </select>
         <button class="btn primary sm" id="addStudent">Add</button>
       </div>
+      <div class="add-row">
+        <select id="rosterShow" class="pron-mini" aria-label="Show students" style="flex:1;min-width:0">
+          <option value="all">Everyone</option>
+          <option value="notstarted">Not started</option>
+          <option value="attn">Needs attention</option>
+          <option value="started">Started, nothing missing</option>
+        </select>
+        <select id="rosterSort" class="pron-mini" aria-label="Sort the class list">
+          <option value="">Sort…</option>
+          <option value="last">A–Z by last name</option>
+          <option value="first">A–Z by first name</option>
+        </select>
+      </div>
       <div class="add-row" style="margin-bottom:2px">
         <input id="rosterFilter" placeholder="Filter students…" aria-label="Filter students" autocomplete="off">
         <button class="btn sm" id="bulkAddBtn" title="Add many students at once by pasting a list (one per line)">Paste list</button>
@@ -411,9 +493,32 @@
       <li>Click a student, then add one or more <b>Strengths</b> and <b>Growth</b> areas. In a long class, the <b>Filter students…</b> box jumps to a name quickly.</li>
       <li>For each line, pick the <b>level</b> (1–4), the <b>stem</b>, and the <b>evidence</b> (what the student actually did). In any bank that lists assignments you can also name the <b>assignment</b> it came from. The sentence assembles itself underneath.</li>
       <li>Add an optional <b>note</b> for anything that doesn't fit the picker — a custom remark, an individual-plan goal, and so on. It is appended to the end of the comment.</li>
-      <li>Click <b>Copy comment</b> and paste it wherever you enter report-card comments. The <b>‹ Prev</b> / <b>Next ›</b> buttons beside it step through your class without going back to the list, so you can copy, advance, copy, advance — and a small count (e.g. <span class="kbd">7 / 30</span>) shows where you are.</li>
+      <li>Click <b>Copy comment</b> and paste it wherever you enter report-card comments. The <b>‹ Prev</b> / <b>Next ›</b> buttons beside it step through your class without going back to the list, and <b>Copy &amp; next ›</b> does both at once — copy, paste into your gradebook, repeat. A small count (e.g. <span class="kbd">7 / 30</span>) shows where you are.</li>
     </ol>
+    <p>Each line has a few extra buttons: <b>↑</b> / <b>↓</b> change the order of the lines, and <b>Apply to…</b> adds the same line to other students you tick (each gets their own copy, with their own name and pronouns, which you can then adjust). If two students end up with exactly the same picks, a note under <b>Finished comment</b> points it out so you can vary one.</p>
     <p>A line that is still missing a piece is highlighted in amber, with a note saying what to add. If a student has been started but a line is incomplete — a strength with no evidence, or a growth with no next step — a <b>Needs attention</b> list appears under the class list; click a name there to jump straight to that student.</p>
+
+    <h3>Working through a class</h3>
+    <ul>
+      <li><b>Show</b> (above the filter box) narrows the class list to students who are <b>not started</b>, <b>need attention</b>, or are <b>started with nothing missing</b>. <b>‹ Prev</b> / <b>Next ›</b> then step through just those students.</li>
+      <li><b>Sort…</b> puts the class list in A–Z order by last or first name.</li>
+      <li>The marker beside each name shows its status: an empty ring is not started, a ✓ is started, and <b>!</b> needs attention.</li>
+      <li><b>All comments…</b> copies every comment in this subject at once — as plain text, or as columns (first name, last name, subject, comment) to paste into a spreadsheet — downloads them as a CSV file, or prints them for proofreading.</li>
+      <li>Removed something by mistake? Every removal — a student, a line, or anything in the comment bank — shows an <b>Undo</b> button for a few seconds. <span class="kbd">Ctrl</span>+<span class="kbd">Z</span> (<span class="kbd">⌘</span>+<span class="kbd">Z</span> on a Mac) does the same while you're not typing in a box.</li>
+    </ul>
+
+    <h3>Keyboard shortcuts</h3>
+    <p>These work anywhere on the <b>Write comments</b> tab, even while you're typing a note. On a Mac, use <span class="kbd">Option</span> for <span class="kbd">Alt</span>.</p>
+    <ul>
+      <li><span class="kbd">Alt</span>+<span class="kbd">Shift</span>+<span class="kbd">C</span> — copy this comment</li>
+      <li><span class="kbd">Alt</span>+<span class="kbd">Shift</span>+<span class="kbd">X</span> — copy this comment, then go to the next student</li>
+      <li><span class="kbd">Alt</span>+<span class="kbd">Shift</span>+<span class="kbd">N</span> / <span class="kbd">P</span> — next / previous student</li>
+      <li><span class="kbd">Ctrl</span>+<span class="kbd">Z</span> — undo the last removal (while the Undo button is showing)</li>
+      <li>Everything else works with <span class="kbd">Tab</span>, <span class="kbd">Enter</span> and <span class="kbd">Space</span>; the arrow keys move between the three tabs at the top.</li>
+    </ul>
+
+    <h3>Settings</h3>
+    <p><b>⚙ Settings</b> in the top bar holds: autosave on or off (and clearing what it saved); <b>Colours</b> (match your computer, light, or dark) and <b>Text size</b>, which apply in this browser only; and a <b>comment length</b> limit — many report-card systems cap comments, so set yours and any comment over it is flagged under <b>Needs attention</b>, with the character count shown against the limit.</p>
 
     <h3>Default picks (optional)</h3>
     <p>For any subject you can set what a brand-new Strength or Growth starts with, so you're not re-picking the same stem and evidence every time. On the <b>Comment bank</b> tab, expand <b>Default picks for new strengths / growths</b> and add up to three of each. The first line you add to a student uses #1, the second #2, the third #3; after that, new lines start blank. The level and proficiency word are still chosen per student.</p>
@@ -598,7 +703,7 @@ THE TEACHER'S MATERIAL (the more you paste, the better the bank):
 
 /* A pristine snapshot of this page, taken before anything renders, so the
    "Download copy" button can bake the current data into a fresh, self-contained file. */
-var ORIGINAL_HTML = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+var ORIGINAL_HTML = "<!DOCTYPE html>\n" + document.documentElement.outerHTML.replace(/^<html[^>]*>/, '<html lang="en">');
 /* ============================================================
    DATA — built-in banks. Banks are subject-specific.
    "Other comments" (NATR/NER/EAL) are shared across every bank.
@@ -1543,7 +1648,7 @@ function renameSubject(oldName, newName){
 }
 function removeSubject(name){
   if(subjectNames().length<=1){ alert("You need at least one comment bank."); return; }
-  if(!confirm("Delete the \""+name+"\" comment bank and every comment written in it? This cannot be undone (unless you re-import a saved file).")) return;
+  if(!confirm("Delete the \""+name+"\" comment bank and every comment written in it?")) return;
   delete state.banks[name];
   state.students.forEach(s=>{ if(s.work) delete s.work[name]; });
   state.meta.activeSubject = subjectNames()[0];
@@ -1611,9 +1716,32 @@ function studentLineIssues(stu){
     if(o.templateId==="__custom__"){ if(!(o.custom||"").trim()) out.push("an empty custom comment"); }
     else { const tpl=byId(state.otherComments,o.templateId); if(tpl && tpl.usesStems && (!o.stems||!o.stems.length)) out.push("an indicator missing its stem"); }
   });
+  const limit=charLimit();
+  if(limit && commentToText(stu).length>limit) out.push("a comment over the "+limit+"-character limit");
   return out;
 }
 
+function nameOf(stu){ return (properName(stu.first)+" "+(stu.last||"")).trim() || "(unnamed)"; }
+function rosterShow(){ const el=document.getElementById("rosterShow"); return el ? el.value : "all"; }
+/* The class list as currently filtered (name filter + status filter). Prev/Next
+   steps through this same list, so filtering to "Needs attention" lets you walk
+   just those students. */
+function visibleStudents(){
+  const filterEl=document.getElementById("rosterFilter");
+  const q=(filterEl && filterEl.value || "").trim().toLowerCase();
+  const show=rosterShow();
+  return state.students.filter(stu=>{
+    if(q && !nameOf(stu).toLowerCase().includes(q)) return false;
+    if(show==="all") return true;
+    const st=studentStatus(stu).cls;
+    return show==="notstarted" ? st==="" : show==="attn" ? st==="attn" : st==="done";
+  });
+}
+function sortStudents(by){
+  const key=stu=> by==="last" ? [(stu.last||stu.first||""), stu.first||""] : [stu.first||"", stu.last||""];
+  const cmp=(a,b)=>{ const x=key(a), y=key(b); return x[0].localeCompare(y[0],undefined,{sensitivity:"base"}) || x[1].localeCompare(y[1],undefined,{sensitivity:"base"}); };
+  undoable("Sorted the class list by "+(by==="last"?"last":"first")+" name.", ()=>{ state.students.sort(cmp); render(); });
+}
 function renderRoster(){
   const list = document.getElementById("studentList");
   list.innerHTML = "";
@@ -1623,13 +1751,9 @@ function renderRoster(){
     list.innerHTML = '<div class="empty-note">No students yet. Add a few names above to begin, paste a whole class with <b>Paste list</b>, or Import a data file you saved earlier.</div>';
   }
   let shown=0;
-  const visible = state.students.filter(stu=>{
-    const fullName = (properName(stu.first)+" "+stu.last).trim() || "(unnamed)";
-    return !q || fullName.toLowerCase().includes(q);
-  });
-  state.students.forEach(stu=>{
-    const fullName = (properName(stu.first)+" "+stu.last).trim() || "(unnamed)";
-    if(q && !fullName.toLowerCase().includes(q)) return;
+  const visible = visibleStudents();
+  visible.forEach(stu=>{
+    const fullName = nameOf(stu);
     shown++;
     const row = document.createElement("div");
     row.className = "student"+(stu.id===state.activeId?" active":"");
@@ -1652,16 +1776,16 @@ function renderRoster(){
     row.addEventListener("click", e=>{ if(e.target.closest(".x")) return; state.activeId=stu.id; render(); });
     row.querySelector(".x").addEventListener("click", e=>{
       e.stopPropagation();
-      if(confirm("Remove "+(properName(stu.first)||"this student")+"?")){
+      undoable("Removed "+fullName+".", ()=>{
         state.students = state.students.filter(s=>s.id!==stu.id);
-        if(state.activeId===stu.id) state.activeId = state.students[0]?.id || null;
-        setDirty(); render();
-      }
+        if(state.activeId===stu.id) state.activeId = (nb && nb.id) || state.students[0]?.id || null;
+        render();
+      });
     });
     list.appendChild(row);
   });
-  if(state.students.length && q && shown===0){
-    list.innerHTML = '<div class="empty-note">No students match \u201c'+esc(q)+'\u201d.</div>';
+  if(state.students.length && shown===0){
+    list.innerHTML = '<div class="empty-note">No students match '+(q ? '\u201c'+esc(q)+'\u201d' : 'this filter')+(rosterShow()!=="all" ? ' with \u201c'+esc(document.getElementById("rosterShow").selectedOptions[0].textContent)+'\u201d' : '')+'.</div>';
   }
   updateRosterCount(shown);
   renderRosterIssues();
@@ -1671,9 +1795,9 @@ function updateRosterCount(shown){
   const filterEl=document.getElementById("rosterFilter");
   const q=(filterEl && filterEl.value || "").trim().toLowerCase();
   const n=state.students.length, done=state.students.filter(studentHasContent).length;
-  if(shown==null) shown=state.students.filter(stu=>((properName(stu.first)+" "+stu.last).trim()||"(unnamed)").toLowerCase().includes(q)).length;
+  if(shown==null) shown=visibleStudents().length;
   let countTxt = n ? (done+" of "+n+" started") : "";
-  if(q && n) countTxt = "showing "+shown+" of "+n+" \u00b7 "+countTxt;
+  if((q || rosterShow()!=="all") && n) countTxt = "showing "+shown+" of "+n+" \u00b7 "+countTxt;
   document.getElementById("rosterCount").textContent = countTxt;
 }
 
@@ -1870,8 +1994,8 @@ function otherRow(stu, o){
   }
 
   const del=removeBtn(o.id, "other comment", "add:other");
-  del.addEventListener("click", ()=>{ W(stu).others=W(stu).others.filter(x=>x.id!==o.id); setDirty(); renderBuilder(); });
-  const delWrap=document.createElement("div"); delWrap.className="field"; delWrap.appendChild(document.createElement("label")); delWrap.appendChild(del);
+  del.addEventListener("click", ()=>undoable("Removed the other comment.", ()=>{ W(stu).others=W(stu).others.filter(x=>x.id!==o.id); renderBuilder(); }));
+  const delWrap=rowActions(stu, "others", o, "other comment", del);
   controls.appendChild(delWrap);
   row.appendChild(controls);
 
@@ -1987,14 +2111,14 @@ function strengthRow(stu, s){
   }
 
   const del=removeBtn(s.id, "strength", "add:strength");
-  del.addEventListener("click", ()=>{ W(stu).strengths=W(stu).strengths.filter(x=>x.id!==s.id); setDirty(); renderBuilder(); });
+  del.addEventListener("click", ()=>undoable("Removed the strength.", ()=>{ W(stu).strengths=W(stu).strengths.filter(x=>x.id!==s.id); renderBuilder(); }));
 
   controls.appendChild(field("Level", lvls));
   controls.appendChild(field("Proficiency word", descSel));
   controls.appendChild(field("Stem", stemSel));
   controls.appendChild(field("Evidence", taskSel));
   if(asgSel) controls.appendChild(field("Assignment", asgSel));
-  const delWrap=document.createElement("div"); delWrap.className="field"; delWrap.appendChild(document.createElement("label")); delWrap.appendChild(del);
+  const delWrap=rowActions(stu, "strengths", s, "strength", del);
   controls.appendChild(delWrap);
   row.appendChild(controls);
 
@@ -2038,14 +2162,14 @@ function growthRow(stu, g){
   stepSel.addEventListener("change", e=>{ g.stepId=e.target.value; setDirty(); updateRowPreview(); });
 
   const del=removeBtn(g.id, "growth", "add:growth");
-  del.addEventListener("click", ()=>{ W(stu).growths=W(stu).growths.filter(x=>x.id!==g.id); setDirty(); renderBuilder(); });
+  del.addEventListener("click", ()=>undoable("Removed the growth.", ()=>{ W(stu).growths=W(stu).growths.filter(x=>x.id!==g.id); renderBuilder(); }));
 
   controls.appendChild(field("Level", lvls));
   controls.appendChild(field("Proficiency word", descSel));
   controls.appendChild(field("Stem", stemSel));
   controls.appendChild(field("Next-step focus", actSel));
   controls.appendChild(field("Goal", stepSel));
-  const delWrap=document.createElement("div"); delWrap.className="field"; delWrap.appendChild(document.createElement("label")); delWrap.appendChild(del);
+  const delWrap=rowActions(stu, "growths", g, "growth", del);
   controls.appendChild(delWrap);
   row.appendChild(controls);
 
@@ -2055,6 +2179,71 @@ function growthRow(stu, g){
   return row;
 }
 
+/* The action cluster at the end of a line: move up / down (only with 2+ lines),
+   apply to other students, remove. */
+function rowActions(stu, kind, item, what, delBtn){
+  const wrap=document.createElement("div"); wrap.className="field";
+  wrap.appendChild(document.createElement("label"));
+  const bar=document.createElement("div"); bar.className="row-actions";
+  const arr=W(stu)[kind];
+  if(arr.length>1){
+    [["up",-1,"\u2191"],["down",1,"\u2193"]].forEach(([dir,d,glyph])=>{
+      const b=document.createElement("button"); b.type="button"; b.className="btn sm move"; b.textContent=glyph;
+      b.title="Move "+dir; b.setAttribute("aria-label","Move this "+what+" "+dir);
+      b.dataset.fkey=item.id+":"+dir; b.dataset.ffb=item.id+":"+(dir==="up"?"down":"up");
+      const i=arr.indexOf(item); if(i+d<0 || i+d>=arr.length) b.disabled=true;
+      b.addEventListener("click", ()=>{
+        const a=W(stu)[kind], i=a.indexOf(item), j=i+d; if(j<0||j>=a.length) return;
+        a.splice(i,1); a.splice(j,0,item); setDirty(); renderBuilder();
+        announce("Moved "+dir+". Now "+(j+1)+" of "+a.length+".");
+      });
+      bar.appendChild(b);
+    });
+  }
+  const ap=document.createElement("button"); ap.type="button"; ap.className="btn sm"; ap.textContent="Apply to\u2026";
+  ap.title="Add this same "+what+" to other students"; ap.setAttribute("aria-label","Apply this "+what+" to other students");
+  ap.dataset.fkey=item.id+":apply";
+  ap.addEventListener("click", ()=>openApplyTo(kind, item, what));
+  bar.append(ap, delBtn);
+  wrap.appendChild(bar);
+  return wrap;
+}
+/* A line's picks without its id — two lines with the same signature read the same. */
+function lineSig(x){ const c=clone(x); delete c.id; return JSON.stringify(c); }
+function openApplyTo(kind, item, what){
+  const stu=active(); if(!stu) return;
+  const others=state.students.filter(x=>x.id!==stu.id);
+  if(!others.length){ showToast("Add more students to the class list first."); return; }
+  const sig=lineSig(item);
+  const has=x=>((x.work&&x.work[state.meta.activeSubject]&&x.work[state.meta.activeSubject][kind])||[]).some(y=>lineSig(y)===sig);
+  const preview = kind==="strengths" ? buildStrength(stu,item) : kind==="growths" ? buildGrowth(stu,item) : buildOther(stu,item);
+  const dlg=openDialog(
+    '<h2>Apply this '+esc(what)+' to other students</h2>'+
+    '<p class="modal-note">Each student gets their own copy (with their own name and pronouns), added after their existing lines in <b>'+esc(state.meta.activeSubject)+'</b>. You can still change it for any of them afterwards.</p>'+
+    '<p class="crow-preview">'+esc(preview)+'</p>'+
+    '<fieldset class="apply-list"><legend>Students</legend>'+
+      '<div class="settings-row"><button type="button" class="btn sm" id="apAll">Select all</button><button type="button" class="btn sm" id="apNone">Clear</button></div>'+
+      '<div class="apply-scroll">'+others.map(x=>{
+        const dup=has(x);
+        return '<label class="apply-item'+(dup?' dup':'')+'"><input type="checkbox" value="'+esc(x.id)+'"'+(dup?' disabled':'')+'> '+esc(nameOf(x))+(dup?' <span class="dup-note">(already has this line)</span>':'')+'</label>';
+      }).join("")+'</div>'+
+    '</fieldset>'+
+    '<div class="modal-actions" style="margin-top:12px"><button type="button" class="btn primary" id="apGo">Add to selected students</button><button type="button" class="btn" id="apCancel">Cancel</button></div>',
+    {width:"560px"});
+  const boxes=()=>[...dlg.querySelectorAll('.apply-scroll input:not(:disabled)')];
+  dlg.querySelector("#apAll").addEventListener("click", ()=>boxes().forEach(b=>b.checked=true));
+  dlg.querySelector("#apNone").addEventListener("click", ()=>boxes().forEach(b=>b.checked=false));
+  dlg.querySelector("#apCancel").addEventListener("click", ()=>dlg.close());
+  dlg.querySelector("#apGo").addEventListener("click", ()=>{
+    const ids=boxes().filter(b=>b.checked).map(b=>b.value);
+    if(!ids.length){ announce("Select at least one student."); boxes()[0] && boxes()[0].focus(); return; }
+    dlg.close();
+    undoable("Added this "+what+" to "+ids.length+(ids.length===1?" student.":" students."), ()=>{
+      ids.forEach(id=>{ const x=byId(state.students,id); if(x) W(x)[kind].push(Object.assign(clone(item),{id:uid(kind.charAt(0))})); });
+      render();
+    });
+  });
+}
 /* A row's Remove button. After removal, focus goes to the section's Add button. */
 function removeBtn(rowId, what, addKey){
   const b=document.createElement("button"); b.type="button"; b.className="btn danger sm"; b.textContent="Remove";
@@ -2089,21 +2278,24 @@ function renderOutputShell(){
     '<div class="o-head"><h3 class="t">Finished comment</h3><span class="stat" id="oStat"></span>'+
     '<span class="tools">'+
       '<span class="copied" id="copiedMsg">Copied ✓</span>'+
-      '<button class="btn sm" id="prevStuBtn" title="Previous student" aria-label="Previous student" data-ffb="#nextStuBtn">‹ Prev</button>'+
+      '<button class="btn sm" id="prevStuBtn" title="Previous student (Alt+Shift+P)" aria-label="Previous student" aria-keyshortcuts="Alt+Shift+P" data-ffb="#nextStuBtn">‹ Prev</button>'+
       '<span class="o-pos" id="oPos"></span>'+
-      '<button class="btn sm" id="nextStuBtn" title="Next student" aria-label="Next student" data-ffb="#prevStuBtn">Next ›</button>'+
+      '<button class="btn sm" id="nextStuBtn" title="Next student (Alt+Shift+N)" aria-label="Next student" aria-keyshortcuts="Alt+Shift+N" data-ffb="#prevStuBtn">Next ›</button>'+
       '<select class="bul-sel" id="bulSel" title="Bullet style" aria-label="Bullet style">'+
         '<option value="• ">•  bullet</option><option value="- ">-  dash</option>'+
         '<option value="\u2013 ">\u2013  en-dash</option><option value="">no bullet</option>'+
       '</select>'+
-      '<button class="btn sm" id="copyAllBtn">Copy all</button>'+
-      '<button class="btn primary sm" id="copyBtn">Copy comment</button>'+
+      '<button class="btn sm" id="copyAllBtn" title="Copy, download or print every student\u2019s comment">All comments\u2026</button>'+
+      '<button class="btn sm" id="copyNextBtn" title="Copy this comment, then move to the next student (Alt+Shift+X)" aria-keyshortcuts="Alt+Shift+X" data-ffb="#copyBtn">Copy &amp; next ›</button>'+
+      '<button class="btn primary sm" id="copyBtn" title="Copy this comment (Alt+Shift+C)" aria-keyshortcuts="Alt+Shift+C">Copy comment</button>'+
     '</span></div>'+
+    '<div class="o-warn" id="oWarn" hidden></div>'+
     '<div class="o-body" tabindex="0" role="region" aria-label="Finished comment text"><pre class="comment" id="oBody"></pre></div>';
   o.querySelector("#bulSel").value = state.meta.bullet;
   o.querySelector("#bulSel").addEventListener("change", e=>{ state.meta.bullet=e.target.value; setDirty(); renderOutput(); });
   o.querySelector("#copyBtn").addEventListener("click", copyCurrent);
-  o.querySelector("#copyAllBtn").addEventListener("click", copyAll);
+  o.querySelector("#copyAllBtn").addEventListener("click", openAllComments);
+  o.querySelector("#copyNextBtn").addEventListener("click", copyAndNext);
   observeOutputHeight(o);
   o.querySelector("#prevStuBtn").addEventListener("click", ()=>gotoStudent(-1));
   o.querySelector("#nextStuBtn").addEventListener("click", ()=>gotoStudent(1));
@@ -2116,25 +2308,35 @@ function observeOutputHeight(el){
   if(window.ResizeObserver){ outRO=new ResizeObserver(set); outRO.observe(el); }
   setTimeout(set,0);
 }
-/* Move to the student delta places away in roster order (used by the ‹ Prev / Next › stepper). */
-function gotoStudent(delta){
-  const idx=state.students.findIndex(s=>s.id===state.activeId);
-  if(idx<0) return;
+/* The list Prev/Next walks: the filtered class list when the open student is in it,
+   otherwise everyone (so a filter never strands the stepper). */
+function stepList(){
+  const vis=visibleStudents();
+  return vis.some(s=>s.id===state.activeId) ? vis : state.students;
+}
+/* Move to the student delta places away (‹ Prev / Next › and their shortcuts).
+   Returns the new student, or null at either end. */
+function gotoStudent(delta, quiet){
+  const list=stepList();
+  const idx=list.findIndex(s=>s.id===state.activeId);
+  if(idx<0) return null;
   const ni=idx+delta;
-  if(ni<0 || ni>=state.students.length) return;
-  state.activeId=state.students[ni].id;
+  if(ni<0 || ni>=list.length){ if(!quiet) announce(delta>0 ? "This is the last student." : "This is the first student."); return null; }
+  state.activeId=list[ni].id;
   render();
   const stu=active();
-  announce("Now writing for "+((properName(stu.first)+" "+stu.last).trim()||"unnamed student")+", "+(ni+1)+" of "+state.students.length);
+  if(!quiet) announce("Now writing for "+nameOf(stu)+", "+(ni+1)+" of "+list.length);
+  return {stu, pos:ni+1, of:list.length};
 }
 function updateStepper(){
   const prev=document.getElementById("prevStuBtn"), next=document.getElementById("nextStuBtn"), pos=document.getElementById("oPos");
   if(!prev||!next) return;
-  const idx=state.students.findIndex(s=>s.id===state.activeId);
-  const n=state.students.length;
-  const atStart = idx<=0, atEnd = idx<0 || idx>=n-1;
-  prev.disabled=atStart; prev.style.opacity=atStart?"0.4":""; prev.style.cursor=atStart?"not-allowed":"";
-  next.disabled=atEnd;  next.style.opacity=atEnd?"0.4":"";   next.style.cursor=atEnd?"not-allowed":"";
+  const list=stepList();
+  const idx=list.findIndex(s=>s.id===state.activeId);
+  const n=list.length;
+  prev.disabled = idx<=0;
+  next.disabled = idx<0 || idx>=n-1;
+  const cn=document.getElementById("copyNextBtn"); if(cn) cn.disabled = next.disabled;
   if(pos) pos.textContent = (idx>=0 && n) ? ((idx+1)+" / "+n) : "";
 }
 function renderOutput(){
@@ -2142,30 +2344,120 @@ function renderOutput(){
   if(!body) return;
   updateStepper();
   const lines = stu ? buildComment(stu) : [];
+  const warn=document.getElementById("oWarn");
+  if(warn){ warn.hidden=true; warn.textContent=""; }
+  stat.classList.remove("over");
   if(!lines.length){ body.innerHTML='<span class="o-empty">Add a strength or growth area and your comment appears here.</span>'; stat.textContent=""; return; }
   body.innerHTML = lines.map(l=> l.h ? '<span class="h">'+esc(l.t)+'</span>' : esc(l.t)).join("\n");
   const txt = commentToText(stu);
   const words = (txt.trim().match(/\S+/g)||[]).length;
-  stat.textContent = words+" words · "+txt.length+" characters";
+  const limit = charLimit();
+  stat.textContent = words+" words · "+txt.length+(limit ? " / "+limit : "")+" characters";
+  const notes=[];
+  if(limit && txt.length>limit){ stat.classList.add("over"); notes.push("\u26a0 "+(txt.length-limit)+" characters over your "+limit+"-character limit."); }
+  const twin=duplicateOf(stu);
+  if(twin) notes.push("\u26a0 Same picks as "+nameOf(twin)+" \u2014 the two comments read alike apart from the name. Consider varying one.");
+  if(warn && notes.length){ warn.textContent=notes.join(" "); warn.hidden=false; }
 }
-function flashCopied(){ announce("Copied to clipboard"); const m=document.getElementById("copiedMsg"); if(!m) return; m.classList.add("show"); setTimeout(()=>m.classList.remove("show"),1400); }
-function doCopy(text){
+function charLimit(){ const n=Number(state.meta.charLimit); return n>0 ? Math.floor(n) : 0; }
+/* Another student in this subject whose lines and note are identical to this one's. */
+function workSig(stu){
+  const w=stu.work && stu.work[state.meta.activeSubject]; if(!w) return "";
+  const strip=a=>(a||[]).map(lineSig);
+  return JSON.stringify([strip(w.strengths), strip(w.growths), strip(w.others), (w.note||"").trim()]);
+}
+function duplicateOf(stu){
+  if(!studentHasContent(stu)) return null;
+  const sig=workSig(stu);
+  return state.students.find(x=>x.id!==stu.id && studentHasContent(x) && workSig(x)===sig) || null;
+}
+function flashCopied(msg){ announce(typeof msg==="string" ? msg : "Copied to clipboard"); const m=document.getElementById("copiedMsg"); if(!m) return; m.classList.add("show"); setTimeout(()=>m.classList.remove("show"),1400); }
+/* Copy text; msg is what screen readers hear afterwards (default "Copied to clipboard"). */
+function doCopy(text, msg){
   if(navigator.clipboard && navigator.clipboard.writeText){
-    navigator.clipboard.writeText(text).then(flashCopied, ()=>fallbackCopy(text));
-  } else fallbackCopy(text);
+    navigator.clipboard.writeText(text).then(()=>flashCopied(msg), ()=>fallbackCopy(text, msg));
+  } else fallbackCopy(text, msg);
 }
-function fallbackCopy(text){
+function fallbackCopy(text, msg){
+  const back=document.activeElement;
   const ta=document.createElement("textarea"); ta.value=text; ta.style.position="fixed"; ta.style.opacity="0";
   document.body.appendChild(ta); ta.select();
-  try{ document.execCommand("copy"); flashCopied(); }catch(e){ alert("Copy failed — select the text manually."); }
+  try{ document.execCommand("copy"); flashCopied(msg); }catch(e){ alert("Copy failed — select the text manually."); }
   document.body.removeChild(ta);
+  if(back && back.isConnected && back.focus) back.focus();
 }
-function copyCurrent(){ const stu=active(); if(stu) doCopy(commentToText(stu)); }
+function copyCurrent(){
+  const stu=active(); if(!stu) return;
+  if(!buildComment(stu).length){ announce("Nothing to copy yet for "+nameOf(stu)+"."); return; }
+  doCopy(commentToText(stu));
+}
+/* Copy this student's comment, then step to the next one — the paste-into-gradebook loop. */
+function copyAndNext(){
+  const stu=active(); if(!stu) return;
+  const txt=commentToText(stu);
+  const moved=gotoStudent(1, true);
+  const where = moved ? " Now writing for "+nameOf(moved.stu)+", "+moved.pos+" of "+moved.of+"." : " That was the last student.";
+  if(!buildComment(stu).length){ announce("Nothing to copy for "+nameOf(stu)+"."+where); return; }
+  doCopy(txt, "Copied "+nameOf(stu)+"\u2019s comment."+where);
+}
+
+/* ---- All comments: copy as text or spreadsheet columns, download CSV, print ---- */
+function studentsWithComments(){ return state.students.filter(studentHasContent); }
 function copyAll(){
-  const blocks=[];
-  state.students.forEach(stu=>{ if(studentHasContent(stu)){ const name=(properName(stu.first)+" "+stu.last).trim(); blocks.push(name+"\n"+commentToText(stu)); } });
-  if(!blocks.length){ alert("No completed comments yet."); return; }
-  doCopy(blocks.join("\n\n———\n\n"));
+  const blocks=studentsWithComments().map(stu=>nameOf(stu)+"\n"+commentToText(stu));
+  if(!blocks.length){ alert("No comments yet."); return; }
+  doCopy(blocks.join("\n\n———\n\n"), "Copied "+blocks.length+" comments as text.");
+}
+function cell(v, sep){ v=String(v==null?"":v); return (v.indexOf('"')>=0 || v.indexOf(sep)>=0 || /[\r\n]/.test(v)) ? '"'+v.replace(/"/g,'""')+'"' : v; }
+function commentTable(sep, eol){
+  const subj=state.meta.activeSubject;
+  const rows=[["First name","Last name","Subject","Comment"]].concat(
+    studentsWithComments().map(stu=>[properName(stu.first), stu.last||"", subj, commentToText(stu)]));
+  return rows.map(r=>r.map(v=>cell(v,sep)).join(sep)).join(eol);
+}
+function copyAsColumns(){
+  const n=studentsWithComments().length; if(!n){ alert("No comments yet."); return; }
+  doCopy(commentTable("\t","\n"), "Copied "+n+" comments as spreadsheet columns.");
+}
+function downloadCSV(){
+  const n=studentsWithComments().length; if(!n){ alert("No comments yet."); return; }
+  const blob=new Blob(["\ufeff"+commentTable(",","\r\n")],{type:"text/csv;charset=utf-8"});   // BOM so Excel reads accents correctly
+  const d=new Date(), p=x=>String(x).padStart(2,"0");
+  const a=document.createElement("a"); a.href=URL.createObjectURL(blob);
+  a.download="emarking-comments-"+(state.meta.activeSubject||"subject").toLowerCase().replace(/[^a-z0-9]+/g,"-")+"-"+d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+".csv";
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(()=>URL.revokeObjectURL(a.href),3000);
+  announce("Downloaded a CSV file with "+n+" comments.");
+}
+function printAll(){
+  const list=studentsWithComments(); if(!list.length){ alert("No comments yet."); return; }
+  const area=document.createElement("div"); area.id="printArea";
+  area.innerHTML='<h1>'+esc(state.meta.activeSubject)+' \u2014 report card comments</h1>'+
+    list.map(stu=>'<section><h2>'+esc(nameOf(stu))+'</h2><pre>'+esc(commentToText(stu))+'</pre></section>').join("");
+  document.body.appendChild(area); document.body.classList.add("printing");
+  const done=()=>{ area.remove(); document.body.classList.remove("printing"); window.removeEventListener("afterprint",done); };
+  window.addEventListener("afterprint",done);
+  window.print();
+}
+function openAllComments(){
+  const n=studentsWithComments().length, total=state.students.length;
+  const dlg=openDialog(
+    '<h2>All comments \u2014 '+esc(state.meta.activeSubject)+'</h2>'+
+    '<p class="modal-note">'+(n ? n+' of '+total+' students have a comment in <b>'+esc(state.meta.activeSubject)+'</b>. Students with nothing written are left out.' : 'No student has a comment in this subject yet.')+'</p>'+
+    '<div class="all-actions">'+
+      '<button type="button" class="btn" id="acText">Copy as text</button><span class="modal-note">Every comment, one after another, each under the student\u2019s name.</span>'+
+      '<button type="button" class="btn" id="acCols">Copy as spreadsheet columns</button><span class="modal-note">First name, last name, subject and comment \u2014 paste into Google Sheets or Excel.</span>'+
+      '<button type="button" class="btn" id="acCsv">Download a CSV file</button><span class="modal-note">The same columns as a file, for gradebook imports.</span>'+
+      '<button type="button" class="btn" id="acPrint">Print or save as PDF</button><span class="modal-note">A clean page per class for proofreading.</span>'+
+    '</div>'+
+    '<div class="modal-actions" style="margin-top:12px"><button type="button" class="btn primary" id="acClose">Close</button></div>',
+    {width:"560px"});
+  dlg.querySelectorAll(".all-actions .btn").forEach(b=>b.disabled=!n);
+  dlg.querySelector("#acText").addEventListener("click", copyAll);
+  dlg.querySelector("#acCols").addEventListener("click", copyAsColumns);
+  dlg.querySelector("#acCsv").addEventListener("click", downloadCSV);
+  dlg.querySelector("#acPrint").addEventListener("click", ()=>{ dlg.close(); setTimeout(printAll, 50); });
+  dlg.querySelector("#acClose").addEventListener("click", ()=>dlg.close());
 }
 
 /* Dropdown label for a bank phrase: placeholders become neutral wording so no raw
@@ -2222,7 +2514,7 @@ function renderBankInner(){
     if(e.target.checked){ B().tasks.forEach(t=>{ if(!t.byLevel) t.byLevel = seedByLevel(t.text); }); }
     setDirty(); renderBank(); renderBuilder();
   });
-  w.querySelector("#removeSubjBtn").addEventListener("click", ()=>removeSubject(state.meta.activeSubject));
+  w.querySelector("#removeSubjBtn").addEventListener("click", ()=>{ const n=state.meta.activeSubject; undoable("Deleted the \u201c"+n+"\u201d bank.", ()=>removeSubject(n)); });
   w.querySelector("#exportBankBtn").addEventListener("click", exportBank);
   w.querySelector("#importBankBtn").addEventListener("click", ()=>document.getElementById("bankFileInput").click());
   w.querySelector("#submitBankBtn").addEventListener("click", submitBank);
@@ -2430,7 +2722,11 @@ function acc(title, count, fill){
 function bankItem(){ const d=document.createElement("div"); d.className="bank-item"; return d; }
 function mkInput(val,cls,onChange,label){ const i=document.createElement("input"); i.className=cls; i.value=val; if(label) i.setAttribute("aria-label",label); i.addEventListener("change",e=>onChange(e.target.value)); return i; }
 function mkTextarea(val,cls,onChange,label){ const t=document.createElement("textarea"); t.className=cls; t.value=val; if(label) t.setAttribute("aria-label",label); t.addEventListener("change",e=>onChange(e.target.value)); return t; }
-function mkDel(fn,label){ const b=document.createElement("button"); b.type="button"; b.className="btn danger sm"; b.textContent="✕"; b.title="Delete"; b.setAttribute("aria-label",label||"Delete"); b.addEventListener("click",fn); return b; }
+function mkDel(fn,label){
+  const b=document.createElement("button"); b.type="button"; b.className="btn danger sm"; b.textContent="✕"; b.title="Delete"; b.setAttribute("aria-label",label||"Delete");
+  b.addEventListener("click",()=>undoable((label ? label.replace(/^Delete /,"Deleted ") : "Deleted")+".", fn));
+  return b;
+}
 /* Focus keys for the bank editor, assigned after each (re)build: every "Add" button
    is keyed by its section + group, and every delete button / unit toggle in that
    group falls back to it (then to the section heading) once its own row is gone. */
@@ -2695,14 +2991,16 @@ function sameWork(a,b){
 
 /* ---- Toast: a short, non-blocking message with an optional action (e.g. Undo).
    It is announced through the live region; it stays while hovered or focused. */
-let toastTimer=null;
+let toastTimer=null, toastOnHide=null;
 function showToast(msg, opts){
   opts=opts||{};
   const t=document.getElementById("toast"); if(!t) return;
   t.querySelector(".toast-msg").textContent=msg;
   const act=t.querySelector(".toast-act");
   act.hidden=!opts.actionLabel; act.textContent=opts.actionLabel||"";
-  act.onclick=()=>{ hideToast(); if(opts.onAction) opts.onAction(); };
+  act.onclick=()=>{ if(opts.onAction) opts.onAction(); hideToast(); };
+  if(toastOnHide && toastOnHide!==opts.onHide){ const f=toastOnHide; toastOnHide=null; f(); }
+  toastOnHide=opts.onHide||null;
   t.querySelector(".toast-x").onclick=hideToast;
   t.hidden=false;
   announce(msg+(opts.actionLabel ? " "+opts.actionLabel+" is available"+(opts.shortcut?" ("+opts.shortcut+")":"")+"." : ""));
@@ -2711,7 +3009,59 @@ function showToast(msg, opts){
   t.onmouseleave=t.onfocusout=arm;
   arm();
 }
-function hideToast(){ clearTimeout(toastTimer); const t=document.getElementById("toast"); if(t){ if(t.contains(document.activeElement)) document.getElementById("app").focus(); t.hidden=true; } }
+function hideToast(){
+  clearTimeout(toastTimer);
+  const t=document.getElementById("toast");
+  if(t){ if(t.contains(document.activeElement)) document.getElementById("app").focus(); t.hidden=true; }
+  if(toastOnHide){ const f=toastOnHide; toastOnHide=null; f(); }
+}
+
+/* ---- Undo: destructive actions snapshot the whole state first, then offer Undo
+   in a toast (and Ctrl/Cmd+Z outside text fields) until the toast goes away. */
+let undoSnap=null;
+function undoable(msg, fn){
+  const snap=clone(state), before=JSON.stringify(state);
+  fn();
+  if(JSON.stringify(state)===before) return;           // cancelled, nothing changed
+  setDirty();
+  showToast(msg, {actionLabel:"Undo", shortcut:"Ctrl+Z", onAction:doUndo, onHide:()=>{ if(undoSnap===snap) undoSnap=null; }});
+  undoSnap=snap;
+}
+function doUndo(){
+  const snap=undoSnap; if(!snap) return;
+  undoSnap=null; hideToast();
+  state=snap; setDirty(); render();
+  if(!document.getElementById("tab-bank").hidden) renderBank();
+  announce("Undone.");
+}
+function isTextEntry(el){
+  if(!el) return false;
+  if(el.isContentEditable || el.tagName==="TEXTAREA") return true;
+  return el.tagName==="INPUT" && !/^(checkbox|radio|button|submit|reset|file|range|color)$/i.test(el.type);
+}
+
+function applyDisplayPrefs(){
+  const r=document.documentElement;
+  if(prefs.theme==="light"||prefs.theme==="dark") r.setAttribute("data-theme",prefs.theme); else r.removeAttribute("data-theme");
+  r.style.zoom = (prefs.textSize && prefs.textSize!=="1") ? prefs.textSize : "";
+}
+/* Extra Settings sections: display (this browser only) and the comment-length
+   limit (saved with the data, since it is usually a school-wide rule). */
+function renderSettingsExtra(box){
+  box.innerHTML=
+    '<div class="settings-sec"><h3>Display</h3>'+
+      '<div class="settings-row"><label for="setTheme">Colours</label><select id="setTheme"><option value="auto">Match my computer</option><option value="light">Light</option><option value="dark">Dark</option></select></div>'+
+      '<div class="settings-row"><label for="setSize">Text size</label><select id="setSize"><option value="1">Standard</option><option value="1.15">Large</option><option value="1.3">Larger</option><option value="1.5">Largest</option></select></div>'+
+      '<p class="modal-note">These apply in this browser only.</p></div>'+
+    '<div class="settings-sec"><h3>Comment length</h3>'+
+      '<div class="settings-row"><label for="setLimit">Warn when a comment is longer than</label><input type="number" id="setLimit" min="0" step="50" inputmode="numeric" style="width:96px"><span>characters</span></div>'+
+      '<p class="modal-note">Many report-card systems cap comment length. Leave at 0 for no limit. Over-limit comments are flagged under <b>Needs attention</b>. This is saved with your data, so it applies to every subject.</p></div>';
+  const th=box.querySelector("#setTheme"), sz=box.querySelector("#setSize"), lim=box.querySelector("#setLimit");
+  th.value=prefs.theme||"auto"; sz.value=prefs.textSize||"1"; lim.value=charLimit()||0;
+  th.addEventListener("change", ()=>{ prefs.theme=th.value; savePrefs(); applyDisplayPrefs(); });
+  sz.addEventListener("change", ()=>{ prefs.textSize=sz.value; savePrefs(); applyDisplayPrefs(); });
+  lim.addEventListener("change", ()=>{ const n=Math.max(0, Math.floor(Number(lim.value)||0)); lim.value=n; state.meta.charLimit=n; setDirty(); render(); });
+}
 
 /* ---- Settings dialog ---- */
 function openSettings(){
@@ -3084,7 +3434,9 @@ function addFromForm(){
 }
 document.getElementById("newFirst").addEventListener("keydown",e=>{ if(e.key==="Enter") addFromForm(); });
 document.getElementById("newLast").addEventListener("keydown",e=>{ if(e.key==="Enter") addFromForm(); });
-document.getElementById("rosterFilter").addEventListener("input", renderRoster);
+document.getElementById("rosterFilter").addEventListener("input", ()=>{ renderRoster(); updateStepper(); });
+document.getElementById("rosterShow").addEventListener("change", ()=>{ renderRoster(); updateStepper(); announce(visibleStudents().length+" students shown."); });
+document.getElementById("rosterSort").addEventListener("change", e=>{ const v=e.target.value; e.target.value=""; if(v) sortStudents(v); });
 document.getElementById("bulkAddBtn").addEventListener("click", openBulkAdd);
 
 // Help: copy the AI bank-builder prompt
@@ -3110,8 +3462,7 @@ document.getElementById("resetBtn").addEventListener("click", ()=>{
     return;
   }
   if(confirm("Restore the built-in \u201c"+name+"\u201d bank? This replaces your edits to the \u201c"+name+"\u201d comment bank with the original. Your class lists are kept.")){
-    state.banks[name] = clone(ORIGINAL_BANKS[name]);
-    setDirty(); render(); renderBank();
+    undoable("Restored the built-in \u201c"+name+"\u201d bank.", ()=>{ state.banks[name] = clone(ORIGINAL_BANKS[name]); render(); renderBank(); });
   }
 });
 window.addEventListener("beforeunload", e=>{
@@ -3120,6 +3471,17 @@ window.addEventListener("beforeunload", e=>{
 });
 window.addEventListener("pagehide", ()=>{ if(autosaveTimer) autosaveNow(); });
 document.getElementById("settingsBtn").addEventListener("click", openSettings);
+/* Shortcuts (Write tab, no dialog open). Alt+Shift+letter avoids browser shortcuts
+   and typing; e.code is used because macOS Option changes e.key. */
+document.addEventListener("keydown", e=>{
+  if((e.ctrlKey||e.metaKey) && !e.shiftKey && !e.altKey && (e.key==="z"||e.key==="Z") && undoSnap && !isTextEntry(e.target)){
+    e.preventDefault(); doUndo(); return;
+  }
+  if(!(e.altKey && e.shiftKey) || e.ctrlKey || e.metaKey) return;
+  if(document.getElementById("tab-write").hidden || document.querySelector("dialog[open]")) return;
+  const act={KeyC:copyCurrent, KeyX:copyAndNext, KeyN:()=>gotoStudent(1), KeyP:()=>gotoStudent(-1)}[e.code];
+  if(act){ e.preventDefault(); act(); }
+});
 
 /* ---- Download a self-contained copy of the whole app with the data baked in ---- */
 function copyFileName(){
@@ -3218,6 +3580,7 @@ renderBuilder = keepFocus(renderBuilder);
 renderRoster = keepFocus(renderRoster);
 renderBank = keepFocus(renderBank);
 renderDefaultsBody = keepFocus(renderDefaultsBody);
+applyDisplayPrefs();
 render();
 updateSaveStatus();
 if(startupChoice) askWhichWork(startupChoice);
