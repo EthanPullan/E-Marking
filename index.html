@@ -21,6 +21,7 @@
   }
   *{box-sizing:border-box}
   html,body{margin:0;padding:0}
+  html{scroll-padding-top:var(--bar-h,64px)}   /* keep focused/scrolled-to controls out from under the sticky bar */
   body{
     font-family:var(--sans); color:var(--ink); line-height:1.5;
     background:
@@ -83,7 +84,7 @@
   /* ---------- Roster ---------- */
   aside.roster{
     border-right:1px solid var(--line);
-    position:sticky; top:64px; height:calc(100vh - 64px);
+    position:sticky; top:var(--bar-h,64px); height:calc(100vh - var(--bar-h,64px));
     display:flex; flex-direction:column; overflow:hidden;
     padding:20px 18px;background:linear-gradient(180deg,rgba(255,253,248,.5),transparent 320px);
   }
@@ -380,7 +381,7 @@
       <li>Add an optional <b>note</b> for anything that doesn't fit the picker — a custom remark, an individual-plan goal, and so on. It is appended to the end of the comment.</li>
       <li>Click <b>Copy comment</b> and paste it wherever you enter report-card comments. The <b>‹ Prev</b> / <b>Next ›</b> buttons beside it step through your class without going back to the list, so you can copy, advance, copy, advance — and a small count (e.g. <span class="kbd">7 / 30</span>) shows where you are.</li>
     </ol>
-    <p>A small ✓/⚠ marker on each line shows when a piece is still missing. If a student has been started but a line is incomplete — a strength with no evidence, or a growth with no next step — a <b>Needs attention</b> list appears under the class list; click a name there to jump straight to that student.</p>
+    <p>A line that is still missing a piece is highlighted in amber, with a note saying what to add. If a student has been started but a line is incomplete — a strength with no evidence, or a growth with no next step — a <b>Needs attention</b> list appears under the class list; click a name there to jump straight to that student.</p>
 
     <h3>Default picks (optional)</h3>
     <p>For any subject you can set what a brand-new Strength or Growth starts with, so you're not re-picking the same stem and evidence every time. On the <b>Comment bank</b> tab, expand <b>Default picks for new strengths / growths</b> and add up to three of each. The first line you add to a student uses #1, the second #2, the third #3; after that, new lines start blank. The level and proficiency word are still chosen per student.</p>
@@ -1398,7 +1399,8 @@ function nextUnusedStem(usedIds){
 function newOther(){
   const stu=active(); if(!stu) return;
   const tpl=state.otherComments[0];
-  W(stu).others.push({id:uid("o"), templateId:tpl.id, stems: tpl.usesStems ? [B().stems[0].id] : [], custom:""});
+  if(!tpl){ W(stu).others.push({id:uid("o"), templateId:"__custom__", stems:[], custom:""}); setDirty(); return; }   // every type was deleted
+  W(stu).others.push({id:uid("o"), templateId:tpl.id, stems: (tpl.usesStems && B().stems[0]) ? [B().stems[0].id] : [], custom:""});
   setDirty();
 }
 function newStrength(){
@@ -1590,11 +1592,18 @@ function renderRoster(){
   if(state.students.length && q && shown===0){
     list.innerHTML = '<div class="empty-note">No students match \u201c'+esc(q)+'\u201d.</div>';
   }
+  updateRosterCount(shown);
+  renderRosterIssues();
+}
+/* "x of n started" (plus "showing" when filtered). shown is the filtered count, or omitted to recount. */
+function updateRosterCount(shown){
+  const filterEl=document.getElementById("rosterFilter");
+  const q=(filterEl && filterEl.value || "").trim().toLowerCase();
   const n=state.students.length, done=state.students.filter(studentHasContent).length;
+  if(shown==null) shown=state.students.filter(stu=>((properName(stu.first)+" "+stu.last).trim()||"(unnamed)").toLowerCase().includes(q)).length;
   let countTxt = n ? (done+" of "+n+" started") : "";
   if(q && n) countTxt = "showing "+shown+" of "+n+" \u00b7 "+countTxt;
   document.getElementById("rosterCount").textContent = countTxt;
-  renderRosterIssues();
 }
 
 function renderRosterIssues(){
@@ -1669,6 +1678,7 @@ function renderBuilder(){
   // output
   root.appendChild(renderOutputShell());
   renderOutput();
+  renderRosterMarkOnly();   // adding/removing a row changes the student's status dot and the started count
 }
 
 function renderRosterMarkOnly(){
@@ -1680,7 +1690,9 @@ function renderRosterMarkOnly(){
     const issues = studentHasContent(stu) ? studentLineIssues(stu) : [];
     mark.classList.toggle("done", studentHasContent(stu));
     mark.classList.toggle("attn", issues.length>0);
+    mark.title = issues.length ? "Needs attention" : (studentHasContent(stu) ? "Started" : "Not started");
   }
+  updateRosterCount();
   renderRosterIssues();
 }
 
@@ -1757,7 +1769,7 @@ function otherRow(stu, o){
     o.templateId=e.target.value;
     if(o.templateId!=="__custom__"){
       const tpl=byId(state.otherComments,o.templateId);
-      if(tpl && tpl.usesStems && !o.stems.length) o.stems=[B().stems[0].id];
+      if(tpl && tpl.usesStems && !o.stems.length && B().stems[0]) o.stems=[B().stems[0].id];
     }
     setDirty(); renderBuilder();
   });
@@ -1865,14 +1877,14 @@ function strengthRow(stu, s){
       const ts=B().tasks.filter(t=>t.stemId===s.stemId && t.unitId===u.id && (!u.hidden || t.id===s.taskId));
       if(!ts.length) return;
       const og=document.createElement("optgroup"); og.label=u.label;
-      ts.forEach(t=>{ const o=new Option(shorten(t.text), t.id); if(t.id===s.taskId) o.selected=true; og.appendChild(o); });
+      ts.forEach(t=>{ const o=new Option(pickerLabel(t.text), t.id); if(t.id===s.taskId) o.selected=true; og.appendChild(o); });
       taskSel.appendChild(og);
     });
     // any tasks without a unit still appear
     const noUnit=B().tasks.filter(t=>t.stemId===s.stemId && !byId(B().units,t.unitId));
-    noUnit.forEach(t=>{ const o=new Option(shorten(t.text), t.id); if(t.id===s.taskId)o.selected=true; taskSel.appendChild(o); });
+    noUnit.forEach(t=>{ const o=new Option(pickerLabel(t.text), t.id); if(t.id===s.taskId)o.selected=true; taskSel.appendChild(o); });
   } else {
-    B().tasks.filter(t=>t.stemId===s.stemId).forEach(t=>{ const o=new Option(shorten(t.text), t.id); if(t.id===s.taskId)o.selected=true; taskSel.appendChild(o); });
+    B().tasks.filter(t=>t.stemId===s.stemId).forEach(t=>{ const o=new Option(pickerLabel(t.text), t.id); if(t.id===s.taskId)o.selected=true; taskSel.appendChild(o); });
   }
   if(s.taskId && !byId(B().tasks,s.taskId)) s.taskId="";
   taskSel.value = s.taskId || "";
@@ -1923,20 +1935,23 @@ function growthRow(stu, g){
   stemSel.innerHTML = optionList(B().stems, g.stemId, o=>o.label);
   stemSel.addEventListener("change", e=>{
     g.stemId=e.target.value;
-    const act=B().actions.find(a=>a.stemId===g.stemId); g.actionId=act?act.id:"";
-    const stp=B().nextSteps.find(n=>n.stemId===g.stemId); g.stepId=stp?stp.id:"";
+    // keep a focus/goal that still applies to the new stem (e.g. an "all stems" one);
+    // otherwise pick the first for that stem, falling back to an "all stems" one, as newGrowth() does
+    const fits=x=>x && (!x.stemId || x.stemId===g.stemId);
+    if(!fits(byId(B().actions,g.actionId))){ const act=B().actions.find(a=>a.stemId===g.stemId)||B().actions.find(a=>!a.stemId); g.actionId=act?act.id:""; }
+    if(!fits(byId(B().nextSteps,g.stepId))){ const stp=B().nextSteps.find(n=>n.stemId===g.stemId)||B().nextSteps.find(n=>!n.stemId); g.stepId=stp?stp.id:""; }
     setDirty(); renderBuilder();
   });
 
   const actSel=document.createElement("select"); actSel.className="sel"; actSel.style.maxWidth="340px"; actSel.dataset.fkey=g.id+":act";
   actSel.appendChild(new Option("— choose focus —",""));
-  B().actions.filter(a=>!a.stemId || a.stemId===g.stemId).forEach(a=>{ const o=new Option(shorten(stripTok(a.text)), a.id); if(a.id===g.actionId)o.selected=true; actSel.appendChild(o); });
+  B().actions.filter(a=>!a.stemId || a.stemId===g.stemId).forEach(a=>{ const o=new Option(pickerLabel((a.text)), a.id); if(a.id===g.actionId)o.selected=true; actSel.appendChild(o); });
   actSel.value = g.actionId || "";
   actSel.addEventListener("change", e=>{ g.actionId=e.target.value; setDirty(); updateRowPreview(); });
 
   const stepSel=document.createElement("select"); stepSel.className="sel"; stepSel.style.maxWidth="300px"; stepSel.dataset.fkey=g.id+":step";
   stepSel.appendChild(new Option("— choose goal —",""));
-  B().nextSteps.filter(n=>!n.stemId || n.stemId===g.stemId).forEach(n=>{ const o=new Option(shorten(stripTok(n.text)), n.id); if(n.id===g.stepId)o.selected=true; stepSel.appendChild(o); });
+  B().nextSteps.filter(n=>!n.stemId || n.stemId===g.stemId).forEach(n=>{ const o=new Option(pickerLabel((n.text)), n.id); if(n.id===g.stepId)o.selected=true; stepSel.appendChild(o); });
   stepSel.value = g.stepId || "";
   stepSel.addEventListener("change", e=>{ g.stepId=e.target.value; setDirty(); updateRowPreview(); });
 
@@ -2061,8 +2076,11 @@ function copyAll(){
   doCopy(blocks.join("\n\n———\n\n"));
 }
 
-function shorten(s){ s=s.replace(/\{their\}/g,"their"); return s.length>62 ? s.slice(0,60).trim()+"…" : s; }
-function stripTok(s){ return s.replace(/\{their\}/g,"their").replace(/\{name\}/g,"the student"); }
+/* Dropdown label for a bank phrase: placeholders become neutral wording so no raw
+   {token} shows. Full text is kept (the select's CSS width clips the closed box;
+   the open list and screen readers get the whole phrase). */
+const PICKER_WORDS = {name:"the student", sub:"the student", their:"their", poss:"their", they:"they", them:"them", theyre:"they are", is:"is", has:"has"};
+function pickerLabel(s){ return String(s||"").replace(/\{(\w+)\}/g, (m,k)=> PICKER_WORDS[k] || m); }
 
 /* ============================================================ RENDER: BANK ============================================================ */
 /* renderBank() rebuilds the whole editor, so keep which sections were open and
@@ -2379,22 +2397,22 @@ function bumpAccCount(body){
 }
 function fillEvidenceOptions(sel, stemId, selId){
   sel.innerHTML=""; sel.appendChild(new Option("— choose evidence —",""));
-  B().tasks.filter(t=>t.stemId===stemId && (!taskHidden(t) || t.id===selId)).forEach(t=>{ const o=new Option(shorten(t.text), t.id); if(t.id===selId)o.selected=true; sel.appendChild(o); });
+  B().tasks.filter(t=>t.stemId===stemId && (!taskHidden(t) || t.id===selId)).forEach(t=>{ const o=new Option(pickerLabel(t.text), t.id); if(t.id===selId)o.selected=true; sel.appendChild(o); });
   sel.value=selId||"";
 }
 function fillAssignmentOptions(sel, stemId, selId){
   sel.innerHTML=""; sel.appendChild(new Option("— no assignment —",""));
-  (B().assignments||[]).filter(a=>!a.stemId||a.stemId===stemId).forEach(a=>{ const o=new Option(shorten(a.text.trim()), a.id); if(a.id===selId)o.selected=true; sel.appendChild(o); });
+  (B().assignments||[]).filter(a=>!a.stemId||a.stemId===stemId).forEach(a=>{ const o=new Option(pickerLabel(a.text.trim()), a.id); if(a.id===selId)o.selected=true; sel.appendChild(o); });
   sel.value=selId||"";
 }
 function fillFocusOptions(sel, stemId, selId){
   sel.innerHTML=""; sel.appendChild(new Option("— choose focus —",""));
-  B().actions.filter(a=>!a.stemId||a.stemId===stemId).forEach(a=>{ const o=new Option(shorten(stripTok(a.text)), a.id); if(a.id===selId)o.selected=true; sel.appendChild(o); });
+  B().actions.filter(a=>!a.stemId||a.stemId===stemId).forEach(a=>{ const o=new Option(pickerLabel((a.text)), a.id); if(a.id===selId)o.selected=true; sel.appendChild(o); });
   sel.value=selId||"";
 }
 function fillGoalOptions(sel, stemId, selId){
   sel.innerHTML=""; sel.appendChild(new Option("— choose goal —",""));
-  B().nextSteps.filter(n=>!n.stemId||n.stemId===stemId).forEach(n=>{ const o=new Option(shorten(stripTok(n.text)), n.id); if(n.id===selId)o.selected=true; sel.appendChild(o); });
+  B().nextSteps.filter(n=>!n.stemId||n.stemId===stemId).forEach(n=>{ const o=new Option(pickerLabel((n.text)), n.id); if(n.id===selId)o.selected=true; sel.appendChild(o); });
   sel.value=selId||"";
 }
 function strengthDefaultRow(d, i, body){
@@ -2531,8 +2549,7 @@ function exportData(){
   const d=new Date(); const stamp=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
   const a=document.createElement("a");
   a.href=URL.createObjectURL(blob);
-  const subj=(state.meta.activeSubject||"comments").toLowerCase().replace(/\s+/g,"-");
-  a.download="emarking-"+subj+"-"+stamp+".json";
+  a.download="emarking-all-data-"+stamp+".json";   // holds every subject + the class list, so not named after one subject
   document.body.appendChild(a); a.click(); document.body.removeChild(a);
   setTimeout(()=>URL.revokeObjectURL(a.href),2000);
   dirty=false; document.getElementById("dirtyFlag").classList.remove("show");
@@ -2924,6 +2941,14 @@ document.getElementById("saveCopyBtn").addEventListener("click", downloadCopy);
   if(raw){ try{ if(loadStateFromObject(JSON.parse(raw))) dirty=false; }catch(e){ /* ignore a corrupt island and fall back to defaults */ } }
 })();
 
+/* The top bar wraps to two lines on narrower windows; publish its real height so
+   the sticky class list (and scroll-padding) sit below it instead of under it. */
+(function(){
+  const bar=document.querySelector("header.bar"); if(!bar) return;
+  const set=()=>document.documentElement.style.setProperty("--bar-h", bar.offsetHeight+"px");
+  set();
+  if(window.ResizeObserver) new ResizeObserver(set).observe(bar); else window.addEventListener("resize", set);
+})();
 render = keepFocus(render);
 renderBuilder = keepFocus(renderBuilder);
 renderRoster = keepFocus(renderRoster);
