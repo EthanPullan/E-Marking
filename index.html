@@ -243,6 +243,7 @@
   .bank-item textarea.tx{min-height:38px;resize:vertical;font-family:var(--serif);font-size:13.5px}
   .bank-item .tag-sel{font-size:12px;padding:7px 8px;border:1px solid var(--line-strong);border-radius:8px;background:var(--card);color:var(--ink-soft)}
   .bank-item.unit-hidden{opacity:.5}
+  .hidden-note{font-size:12px;color:var(--ink-faint);font-style:italic;margin:6px 0 0}
   .unit-toggle{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:var(--ink-soft);cursor:pointer;white-space:nowrap;padding:6px 4px}
   .add-line{display:flex;gap:8px;margin-top:10px;align-items:center;flex-wrap:wrap}
   .add-line input,.add-line textarea,.add-line select{
@@ -395,7 +396,7 @@
     <h3>Editing your comment bank</h3>
     <p>Open the <b>Comment bank</b> tab to reword, add, or delete any option — proficiency words, stems, evidence, assignments, growth focuses, and next steps. This is where you tailor each subject to what you actually taught this term. A few extra controls live there too:</p>
     <ul>
-      <li><b>uses units</b> — for subjects that organize work into topics or units (common in Science). When on, you can group evidence by unit and choose whether the unit name appears in the comment. In the <b>Units</b> list, untick <b>Show</b> to hide a unit — its evidence disappears from the pickers (and is dimmed in the editor) until you tick it again. Nothing is deleted.</li>
+      <li><b>uses units</b> — for subjects that organize work into topics or units (common in Science). When on, you can group evidence by unit and choose whether the unit name appears in the comment. In the <b>Units</b> list, untick <b>Show</b> to hide a unit — its evidence disappears from the pickers and from the evidence list (a note under each stem says how many are hidden) until you tick it again. Evidence in the editor is listed by unit. Nothing is deleted.</li>
       <li><b>say &ldquo;understanding&rdquo;</b> — makes lines read &ldquo;demonstrates an excellent <i>understanding</i> in&hellip;&rdquo; instead of &ldquo;excellent <i>proficiency</i> in&hellip;&rdquo; (the <i>a</i>/<i>an</i> is handled for you).</li>
       <li><b>evidence varies by level</b> — gives each piece of evidence four versions (4/3/2/1), so the wording itself shifts with the level rather than only the proficiency word.</li>
       <li>Each <b>assignment</b> can be available on every stem, or limited to one (for example, an essay that only belongs under Writing).</li>
@@ -2081,7 +2082,7 @@ function renderBankInner(){
         if(u.hidden) it.classList.add("unit-hidden");
         const tg=document.createElement("label"); tg.className="unit-toggle"; tg.title="Untick to hide this unit and all its evidence from the pickers";
         const tgc=document.createElement("input"); tgc.type="checkbox"; tgc.checked=!u.hidden;
-        tgc.addEventListener("change",()=>{ u.hidden=!tgc.checked; setDirty(); it.classList.toggle("unit-hidden",u.hidden); w.querySelectorAll('[data-unit="'+u.id+'"]').forEach(r=>r.classList.toggle("unit-hidden",u.hidden)); renderBuilder(); });
+        tgc.addEventListener("change",()=>{ u.hidden=!tgc.checked; setDirty(); renderBank(); renderBuilder(); });
         tg.append(tgc,document.createTextNode("Show"));
         const lab=mkInput(u.label,"tx",v=>{u.label=v;setDirty();renderBuilder();}); lab.style.flex="0 0 200px";
         const ctx=mkInput(u.context,"tx",v=>{u.context=v;setDirty();updateRowPreview();}); ctx.placeholder="phrase, e.g. our chemistry unit";
@@ -2107,18 +2108,32 @@ function renderBankInner(){
     B().stems.forEach(st=>{
       const g=document.createElement("div"); g.className="bank-group";
       g.innerHTML='<div class="gh">'+esc(st.label)+'</div>';
-      B().tasks.filter(t=>t.stemId===st.id).forEach(t=>{
-        if(B().leveledEvidence){ const li=leveledTaskItem(t); li.dataset.unit=t.unitId||""; if(taskHidden(t)) li.classList.add("unit-hidden"); g.appendChild(li); return; }
-        const it=bankItem(); it.dataset.unit=t.unitId||"";
-        if(taskHidden(t)) it.classList.add("unit-hidden");
-        if(B().usesUnits){ const usel=mkUnitSelect(t.unitId, v=>{t.unitId=v;it.dataset.unit=v;it.classList.toggle("unit-hidden",unitHidden(v));setDirty();render();}); it.append(usel); }
+      // Display order only (the saved order is untouched): when the bank uses units,
+      // evidence is grouped by unit in Units-list order, unit-less evidence last.
+      // Evidence of a hidden unit is left out and counted in a note under the stem.
+      let stTasks=B().tasks.filter(t=>t.stemId===st.id);
+      if(B().usesUnits){
+        const rank=t=>{ const i=B().units.findIndex(u=>u.id===t.unitId); return i<0?B().units.length:i; };
+        stTasks=stTasks.map((t,i)=>[t,i]).sort((a,b)=>rank(a[0])-rank(b[0])||a[1]-b[1]).map(x=>x[0]);
+      }
+      const hiddenByUnit=new Map();
+      stTasks.forEach(t=>{
+        if(taskHidden(t)){ const u=byId(B().units,t.unitId); hiddenByUnit.set(u.label,(hiddenByUnit.get(u.label)||0)+1); return; }
+        if(B().leveledEvidence){ g.appendChild(leveledTaskItem(t)); return; }
+        const it=bankItem();
+        if(B().usesUnits){ const usel=mkUnitSelect(t.unitId, v=>{t.unitId=v;setDirty();renderBank();render();}); it.append(usel); }
         const txt=mkTextarea(t.text,"tx",v=>{t.text=v;setDirty();render();});
         const del=mkDel(()=>{ B().tasks=B().tasks.filter(x=>x.id!==t.id); setDirty(); renderBank(); render(); });
         it.append(txt,del); g.appendChild(it);
       });
+      if(hiddenByUnit.size){
+        const note=document.createElement("p"); note.className="hidden-note";
+        note.textContent="Hidden: "+[...hiddenByUnit].map(([lab,n])=>n+" "+(lab||"unnamed unit")+" comment"+(n===1?"":"s")).join(", ")+". Tick Show in Units to see them.";
+        g.appendChild(note);
+      }
       const add=document.createElement("div"); add.className="add-line";
       let usel=null;
-      if(B().usesUnits && !B().leveledEvidence){ usel=mkUnitSelect(B().units[0]?.id||"", ()=>{}); add.append(usel); }
+      if(B().usesUnits && !B().leveledEvidence){ usel=mkUnitSelect((B().units.find(u=>!u.hidden)||B().units[0])?.id||"", ()=>{}); add.append(usel); }
       const ti=document.createElement("textarea"); ti.className="grow";
       ti.placeholder = B().leveledEvidence ? 'base wording — seeds all four levels, then refine each, e.g. "successfully …"' : 'what the student did, e.g. "completed a lab on…" — you can use {their}';
       const btn=document.createElement("button"); btn.className="btn primary sm"; btn.textContent="Add";
@@ -2221,7 +2236,7 @@ function mkInput(val,cls,onChange){ const i=document.createElement("input"); i.c
 function mkTextarea(val,cls,onChange){ const t=document.createElement("textarea"); t.className=cls; t.value=val; t.addEventListener("change",e=>onChange(e.target.value)); return t; }
 function mkDel(fn){ const b=document.createElement("button"); b.className="btn danger sm"; b.textContent="✕"; b.title="Delete"; b.addEventListener("click",fn); return b; }
 /* A unit can be switched off in the Units list. Its evidence is then hidden from
-   every picker (a row that already uses it keeps showing it) and dimmed in the editor. */
+   every picker (a row that already uses it keeps showing it) and left out of the evidence editor. */
 function unitHidden(unitId){ const b=B(); if(!b.usesUnits) return false; const u=byId(b.units,unitId); return !!(u && u.hidden); }
 function taskHidden(t){ return unitHidden(t.unitId); }
 function mkUnitSelect(sel,onChange){ const s=document.createElement("select"); s.className="tag-sel"; s.innerHTML=optionList(B().units,sel,o=>o.label); s.addEventListener("change",e=>onChange(e.target.value)); return s; }
