@@ -30,14 +30,15 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: main
           fetch-depth: 0
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: '20'
+          package-manager-cache: false   # this job can push to main: no dependency cache, as setup-node advises for privileged jobs
 
       - name: Install tooling deps (jsdom)
         working-directory: tools
@@ -69,16 +70,17 @@ jobs:
           cp index.html _site/
           [ -f .nojekyll ] && cp .nojekyll _site/ || true
 
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: _site
+          include-hidden-files: true   # v4+ skips dotfiles by default; keep .nojekyll in the site as before
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
 
       - name: Comment success and close the issue
         if: success()
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9
         env:
           BANK_NAME: ${{ steps.bake.outputs.name }}
           PAGE_URL: ${{ steps.deployment.outputs.page_url }}
@@ -96,7 +98,7 @@ jobs:
 
       - name: Comment on failure
         if: failure()
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9
         with:
           script: |
             const runUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
