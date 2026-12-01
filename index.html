@@ -140,7 +140,8 @@
   .skip-link:focus{top:10px}
   @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
   .write-grid{display:grid;grid-template-columns:300px 1fr;gap:0;align-items:start}
-  @media(max-width:880px){.write-grid{grid-template-columns:1fr}}
+  /* minmax(0,1fr): let the single column shrink to the screen instead of growing to its widest content */
+  @media(max-width:880px){.write-grid{grid-template-columns:minmax(0,1fr)}}
   /* ---------- Roster ---------- */
   aside.roster{
     border-right:1px solid var(--line);
@@ -199,7 +200,7 @@
   .roster-issues .ri-name:hover{border-color:var(--growth);transform:translateY(-1px)}
   .o-pos{font-size:11.5px;color:var(--ink-faint);font-variant-numeric:tabular-nums;font-weight:600}
   /* ---------- Builder panel ---------- */
-  .panel{padding:24px 30px 60px;max-width:1100px}
+  .panel{padding:24px 30px 60px;max-width:1100px;min-width:0}
   .stu-head{display:flex;align-items:center;gap:14px;margin-bottom:6px;flex-wrap:wrap}
   .stu-head .who{font-family:var(--serif);font-size:26px;font-weight:700;margin:0}
   .pron-select{font-family:var(--sans);font-size:12.5px;font-weight:600;padding:6px 10px;border-radius:20px;border:1px solid var(--control-line);background:var(--card);color:var(--ink-soft);cursor:pointer}
@@ -231,9 +232,10 @@
   .rows{padding:6px 14px 14px}
   .crow{
     display:grid;gap:9px;align-items:center;padding:12px 6px;border-bottom:1px dashed var(--line);
-    grid-template-columns:1fr;
+    grid-template-columns:minmax(0,1fr);   /* shrink to the screen; wrap the controls instead of overflowing */
   }
   .crow:last-child{border-bottom:none}
+  .crow .controls > .field{min-width:0}
   .crow .controls{display:flex;flex-wrap:wrap;gap:9px;align-items:center}
   .field{display:flex;flex-direction:column;gap:3px}
   .field label{font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--ink-faint);font-weight:700;padding-left:2px}
@@ -377,6 +379,48 @@
   .prompt-head{ display:flex; align-items:center; justify-content:space-between; gap:12px; padding:9px 13px; background:var(--paper2); border-bottom:1px solid var(--line); }
   .prompt-head .lbl{ font-size:11px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-soft); }
   .prompt-text{ margin:0; padding:14px 15px; max-height:360px; overflow:auto; white-space:pre-wrap; word-break:break-word; font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace; font-size:12px; line-height:1.5; color:var(--ink); background:var(--card); tab-size:2; }
+  /* ---------- Phones (up to 640px wide) ----------
+     The top bar scrolls away instead of staying pinned (pinned, it took ~40% of a phone
+     screen), wraps into full-width rows, and no row is wider than the screen. Inline widths
+     set by the bank editor (e.g. flex:0 0 150px) need !important to be overridden. */
+  @media (max-width:640px){
+    header.bar{position:static; padding:10px 14px; gap:10px}
+    .output{position:static}                 /* pinned, it covered a quarter of a phone screen; it still follows the lines it previews */
+    html{scroll-padding-top:12px; scroll-padding-bottom:12px}
+    .brand .sub{display:none}
+    .tabs{order:3; width:100%; margin-left:0}
+    .tab{flex:1; padding:8px 4px; font-size:13px}
+    .bank-picker{border-left:none; padding-left:0; margin-left:0; flex:1 1 auto}
+    .bank-picker select{flex:1; min-width:0}
+    .bar-right{margin-left:0; width:100%; gap:6px}
+    .data-group{flex-wrap:wrap; width:100%; margin-top:6px}
+    .data-group .btn{flex:1 1 auto}
+    .dirty{width:100%}
+    aside.roster{padding:16px 14px}
+    .panel{padding:16px 14px 40px}
+    .bank-wrap{padding:18px 14px 50px}
+    .help-wrap{padding:20px 16px 50px}
+    .stu-head .who{font-size:22px}
+    .rows{padding:6px 8px 12px}
+    .crow .controls > .field{max-width:100%}
+    select.sel{max-width:100% !important}
+    .output .o-head{padding:10px 12px}
+    .output .o-head .tools{margin-left:0; justify-content:flex-start}
+    .o-body{padding:12px 14px}
+    .bank-title #subjNameInput{max-width:100%; font-size:20px}
+    .bank-title .bank-title-suffix{font-size:20px}
+    .bank-title #removeSubjBtn{margin-left:0}
+    .bank-item{flex-wrap:wrap}
+    .bank-item > input.tx, .bank-item > textarea.tx{flex:1 1 100% !important; min-width:0}
+    .bank-item .tag-sel{max-width:100% !important}
+    .add-line > input, .add-line > textarea, .add-line > select{flex:1 1 100% !important; min-width:0 !important}
+    .bank-group > .gh{flex-wrap:wrap}
+    .bank-group > .gh > input.tx{flex:1 1 100%; min-width:0}
+    .acc > summary{padding:13px 14px}
+    .acc-body{padding:6px 12px 16px}
+    .all-actions{grid-template-columns:1fr}
+    .modal-inner{padding:18px 16px}
+  }
   @media (prefers-reduced-motion: reduce){
     *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
     button.btn:hover,.stem-chip:hover,.lv:hover,.roster-issues .ri-name:hover{transform:none!important}

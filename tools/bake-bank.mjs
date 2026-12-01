@@ -15,6 +15,7 @@
  * On success: edits index.html in place, prints a summary, and (in CI) writes `name` to
  * $GITHUB_OUTPUT. On any failure: prints `REASON: <why>` and exits 1 (nothing is written).
  */
+import { stampVersion } from "./set-version.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { JSDOM, VirtualConsole } from "jsdom";
@@ -96,15 +97,9 @@ if (html.indexOf(START_MARKER) !== html.lastIndexOf(START_MARKER)) fail("Found t
 const out0 = html.replace(START_MARKER, START_MARKER + "\n" + entry);
 
 // ---- 9. bump the human-facing version date (3 display spots) to today's UTC YYYY.MM.DD ----
-const d = new Date();
-const p = n => String(n).padStart(2, "0");
-const today = d.getUTCFullYear() + "." + p(d.getUTCMonth() + 1) + "." + p(d.getUTCDate());
-const m = out0.match(/Report Card Comments · v(\d{4}\.\d{2}\.\d{2})</);
-if (!m) fail("Could not find the current version string to bump.");
-const oldV = m[1];
-let out = out0.split("v" + oldV).join("v" + today);             // #subline "v2026.06.17"
-out = out.split("Version " + oldV).join("Version " + today);    // Help tab + download filename
-// (the JSON schema `version: 3` has no date and is intentionally untouched)
+let out, oldV, today;
+try { ({ html: out, oldV, newV: today } = stampVersion(out0)); }
+catch (e) { fail(e.message); }
 
 // ---- 10. write ----
 fs.writeFileSync(htmlPath, out, "utf8");
