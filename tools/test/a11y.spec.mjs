@@ -26,6 +26,7 @@ export default async function (h) {
   await p.click("#bulkAddBtn"); await h.axe(p, "Paste list dialog"); await p.keyboard.press("Escape");
   await p.click("#settingsBtn"); await h.axe(p, "Settings dialog"); await p.keyboard.press("Escape");
   await p.click("#copyAllBtn"); await h.axe(p, "All comments dialog"); await p.keyboard.press("Escape");
+  await p.click("#exportBtn"); await h.axe(p, "Export PDF dialog"); await p.keyboard.press("Escape");
   await p.click('.section.strength button[aria-label="Apply this strength to other students"]'); await h.axe(p, "Apply to dialog"); await p.keyboard.press("Escape");
 
   // dark theme

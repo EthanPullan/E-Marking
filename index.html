@@ -407,14 +407,14 @@
     <span class="dirty" id="dirtyFlag"><span class="dot"></span><span class="txt">Unsaved — save before closing</span></span>
     <div class="data-group" title="Save your work, or load it back later">
       <span class="data-group-label">Save &amp; load</span>
-      <button class="btn" id="importBtn" title="Open a saved data file — all your subjects and your class list. To add one subject a colleague shared, use the Comment bank tab instead.">Import data</button>
-      <button class="btn" id="exportBtn" title="Save all your work — every subject's comments and your class list — as one .json file you can re-open with Import data.">Export data</button>
+      <button class="btn" id="importBtn" title="Restore your work from a backup PDF exported from E-Marking (older .json backups and downloaded copies work too). To add one subject a colleague shared, use the Comment bank tab instead.">Import data</button>
+      <button class="btn" id="exportBtn" title="Save all your work — every subject's comments and your class list — as a PDF you can read or print, with the data attached inside so Import data can restore it.">Export PDF</button>
       <button class="btn primary" id="saveCopyBtn" title="Download a fresh copy of this whole app with your data baked in — re-open it directly next time, no separate file needed">Download copy</button>
     </div>
     <button class="btn ghost sm" id="settingsBtn" title="Autosave, display and comment-length settings">⚙ Settings</button>
     <button class="btn ghost sm" id="resetBtn" title="Restore the built-in version of the bank you're viewing">Reset bank</button>
-    <input type="file" id="fileInput" accept="application/json,.json" class="hide">
-    <input type="file" id="bankFileInput" accept="application/json,.json" class="hide">
+    <input type="file" id="fileInput" accept="application/pdf,.pdf,application/json,.json,text/html,.html,.htm" class="hide">
+    <input type="file" id="bankFileInput" accept="application/pdf,.pdf,application/json,.json" class="hide">
   </div>
 </header>
 
@@ -481,7 +481,7 @@
       <p style="margin:0 0 10px"><b>Your work is autosaved in this browser, on this computer.</b> Every change is kept in the browser's own storage on your machine (it is never sent anywhere), and it comes back the next time you open E-Marking in the same browser on the same computer. The top bar shows <b>Saved on this computer</b> while this is working. You can turn autosave off, or clear what it saved, under <b>⚙ Settings</b>.</p>
       <p style="margin:0 0 6px">Autosave is not a backup: clearing your browser's data removes it, and it doesn't follow you to another computer or browser. For that, use the <b>Save &amp; load</b> group at the top right. Each option saves <b>everything</b> — every subject's comments <i>and</i> your class list:</p>
       <ol style="margin:0 0 6px">
-        <li><b>Export data</b> saves a small <span class="kbd">.json</span> file to your Downloads. Keep it somewhere safe (a cloud drive or USB stick). On another computer, click <b>Import data</b> and choose that file to pick up exactly where you left off.</li>
+        <li><b>Export PDF</b> saves a backup <span class="kbd">.pdf</span> to your Downloads. You can open and print it like any PDF — it shows your comments (for every subject or just the open one, your choice), and can also include the class list and your comment banks. All your data is attached inside the PDF, so on another computer you click <b>Import data</b> and choose that PDF to pick up exactly where you left off. Keep it somewhere safe (a cloud drive or USB stick). If you edit it and save it again in another PDF app, check that Import data still accepts it, because some apps remove attached data. <b>Import data</b> also still opens older <span class="kbd">.json</span> backups and downloaded copies.</li>
         <li><b>Download copy</b> saves a fresh copy of this whole page with your work <b>baked inside it</b>. Open that file and everything is already there — no import step. If this computer has newer autosaved work than the file, you'll be asked which one to open.</li>
       </ol>
       <p style="margin:0">If autosave is off or your browser blocks it, the top bar warns you, and you must save with one of these before closing. <b>Sharing a single subject with a colleague is a different thing</b> with its own buttons — see <i>Sharing one subject</i> near the bottom.</p>
@@ -657,7 +657,7 @@ THE TEACHER'S MATERIAL (the more you paste, the better the bank):
 
     <h3>Sharing one subject with a colleague</h3>
     <p>Sharing a single subject's bank is <b>separate from saving your own work</b>. It has its own buttons on the <b>Comment bank</b> tab — not the <b>Save &amp; load</b> group at the top, which always handles your <i>whole</i> file (every subject plus your class list).</p>
-    <p>To send a colleague one subject, without your class list or your other subjects: open the <b>Comment bank</b> tab, switch to that subject, and click <b>Share this bank</b> — it downloads a small bank file. Your colleague opens their own copy, goes to the <b>Comment bank</b> tab, and clicks <b>Add a shared bank</b> to load it. It arrives as a new subject in their <b>Bank</b> menu; if they already have a subject with that name, they're asked whether to replace it or keep both.</p>
+    <p>To send a colleague one subject, without your class list or your other subjects: open the <b>Comment bank</b> tab, switch to that subject, and click <b>Share this bank</b> — it downloads a PDF that lists the whole bank (stems, proficiency words, evidence, next steps), so your colleague can read it first, with the bank attached inside. They open their own copy, go to the <b>Comment bank</b> tab, click <b>Add a shared bank</b> and choose that PDF (older <span class="kbd">.json</span> bank files work too). It arrives as a new subject in their <b>Bank</b> menu; if they already have a subject with that name, they're asked whether to replace it or keep both.</p>
 
     <h3>Sharing the whole tool</h3>
     <p>To give someone the entire tool, send them this HTML file, or the web link if it's hosted — no accounts, no sign-in. They can start using it immediately and save their own work the same way you do.</p>
@@ -682,7 +682,9 @@ THE TEACHER'S MATERIAL (the more you paste, the better the bank):
        Re-opening that file restores the work (loader at the very bottom). "</" is
        rewritten to "<\/" so comment text can never close the island tag early, and
        the island is type="application/json" so it never executes.
-     • "Export data" / "Import data"  -> the same full state as a .json file.
+     • "Export PDF" / "Import data"  -> a PDF showing the comments, with the same full
+       state attached inside as emarking-data.json (see PDF FILES). Import data also
+       still reads older .json exports and downloaded .html copies.
 
    COMMENT BANKS — built-in banks are the *_BANK consts, registered in BOTH
    DEFAULTS.banks (the seed) and ORIGINAL_BANKS (pristine copy used by "Reset
@@ -2490,11 +2492,11 @@ function renderBankInner(){
       '<label class="uses-units" title="On: each evidence task holds four versions (4/3/2/1) and the one matching the level fills in. Off: one version, with the proficiency word carrying the level."><input type="checkbox" id="leveledChk"'+(B().leveledEvidence?" checked":"")+'> evidence varies by level</label>'+
       '<button class="btn danger sm" id="removeSubjBtn"'+(subjectNames().length<=1?" disabled style=\"opacity:.4;cursor:not-allowed\"":"")+'>Delete this bank</button>'+
     '</div>'+
-    '<p class="bank-intro">This is your <b>'+esc(state.meta.activeSubject)+'</b> content. Reword anything, delete what you didn\u2019t teach, and add this term\u2019s assessments. Use the <b>Bank</b> menu at the top to switch subjects or start a new one. Changes are live — <b>Export data</b> before closing.</p>'+
+    '<p class="bank-intro">This is your <b>'+esc(state.meta.activeSubject)+'</b> content. Reword anything, delete what you didn\u2019t teach, and add this term\u2019s assessments. Use the <b>Bank</b> menu at the top to switch subjects or start a new one. Changes are live and autosaved on this computer — use <b>Export PDF</b> for a backup.</p>'+
     '<div class="share-bank" title="Trade a single subject\u2019s comments with a colleague \u2014 this is separate from saving your own work">'+
       '<span class="share-label">Share one subject with a colleague</span>'+
-      '<button class="btn sm" id="exportBankBtn" title="Download just this subject\u2019s comments as a small file (no class list, no other subjects) to send to a colleague">Share this bank</button>'+
-      '<button class="btn sm" id="importBankBtn" title="Load a single-subject bank file a colleague sent you \u2014 it is added as a new subject in your Bank menu. (To re-open your own saved work, use Import data at the top instead.)">Add a shared bank</button>'+
+      '<button class="btn sm" id="exportBankBtn" title="Download just this subject\u2019s comment bank as a PDF (no class list, no student comments) to send to a colleague. They can read it, and add it with Add a shared bank.">Share this bank</button>'+
+      '<button class="btn sm" id="importBankBtn" title="Load a bank PDF (or older .json bank file) a colleague sent you \u2014 it is added as a new subject in your Bank menu. (To restore your own saved work, use Import data at the top instead.)">Add a shared bank</button>'+
       '<button class="btn sm" id="submitBankBtn" title="Offer this subject\u2019s bank to the E-Marking project. It opens a GitHub page where the maintainer can review it and, if approved, ship it as a built-in bank for everyone.">Submit this bank to the project</button>'+
     '</div>'+
     '<div class="legend">'+
@@ -2935,7 +2937,7 @@ function growthListEditor(body, listKey, idPrefix, placeholder, noun){
 /* Work is autosaved to this browser's localStorage, which stays on this computer:
    nothing is ever sent over the network. On by default; Settings turns it off or
    clears it. Every storage call is guarded, because storage can be blocked
-   (private windows, strict settings) or full. Export data / Download copy remain
+   (private windows, strict settings) or full. Export PDF / Download copy remain
    the way to back up or move work to another computer. */
 const AUTOSAVE_KEY="emarking:autosave:v1", PREFS_KEY="emarking:prefs:v1";
 function storageGet(k){ try{ return window.localStorage.getItem(k); }catch(e){ return null; } }
@@ -2991,7 +2993,7 @@ function autosaveNow(){
   idbPut(AUTOSAVE_KEY, json).then(idbOk=>{
     if(ok) return;
     if(idbOk){ if(!lastAutosave || lastAutosave<=now){ lastAutosave=now; autosaveOk=true; updateSaveStatus(); } }   // localStorage blocked/full, IndexedDB worked
-    else if(!autosaveOk) announce("Couldn\u2019t save on this computer. Use Export data to keep your work.");
+    else if(!autosaveOk) announce("Couldn\u2019t save on this computer. Use Export PDF to keep your work.");
   });
 }
 function readAutosave(){ return parseRecord(storageGet(AUTOSAVE_KEY)); }
@@ -3007,7 +3009,7 @@ function updateSaveStatus(){
   const txt=f.querySelector(".txt");
   if(prefs.autosave && autosaveOk && lastAutosave){
     f.className="dirty show saved"; txt.textContent="Saved on this computer";
-    f.title="Autosaved in this browser ("+fmtTime(lastAutosave)+"). It never leaves this computer. Use Export data or Download copy for a backup, or to move your work to another computer.";
+    f.title="Autosaved in this browser ("+fmtTime(lastAutosave)+"). It never leaves this computer. Use Export PDF or Download copy for a backup, or to move your work to another computer.";
   } else if(dirty){
     f.className="dirty show";
     txt.textContent=(prefs.autosave && !autosaveOk) ? "Couldn\u2019t autosave \u2014 export to keep your work" : "Unsaved \u2014 save before closing";
@@ -3110,8 +3112,8 @@ function openSettings(){
   const note=dlg.querySelector("#setAutosaveNote");
   const paint=()=>{
     note.textContent = prefs.autosave
-      ? (lastAutosave ? "Last saved "+fmtTime(lastAutosave)+". " : "")+"Your work is kept in this browser on this computer and never leaves it. Use Export data or Download copy for a backup or to move to another computer."
-      : "Autosave is off. Save with Export data or Download copy before closing.";
+      ? (lastAutosave ? "Last saved "+fmtTime(lastAutosave)+". " : "")+"Your work is kept in this browser on this computer and never leaves it. Use Export PDF or Download copy for a backup or to move to another computer."
+      : "Autosave is off. Save with Export PDF or Download copy before closing.";
   };
   paint();
   dlg.querySelector("#setAutosave").addEventListener("change", e=>{
@@ -3121,7 +3123,7 @@ function openSettings(){
     paint(); updateSaveStatus();
   });
   dlg.querySelector("#setClear").addEventListener("click", ()=>{
-    if(!confirm("Remove the autosaved copy of your work from this browser and turn autosave off?\n\nYour work stays open in this tab until you close it. Export data first if you want to keep it.")) return;
+    if(!confirm("Remove the autosaved copy of your work from this browser and turn autosave off?\n\nYour work stays open in this tab until you close it. Use Export PDF first if you want to keep it.")) return;
     prefs.autosave=false; savePrefs(); dlg.querySelector("#setAutosave").checked=false;
     clearAutosave(); dirty=true; updateSaveStatus(); paint();
     announce("Saved data cleared from this computer. Autosave is now off.");
@@ -3132,18 +3134,416 @@ function openSettings(){
 }
 
 /* ============================================================ IMPORT / EXPORT ============================================================ */
-function exportData(){
-  const data=clone(state); delete data.activeId;
-  data.meta.savedAt=new Date().toISOString();
-  const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
-  const d=new Date(); const stamp=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
-  const a=document.createElement("a");
-  a.href=URL.createObjectURL(blob);
-  a.download="emarking-all-data-"+stamp+".json";   // holds every subject + the class list, so not named after one subject
-  document.body.appendChild(a); a.click(); document.body.removeChild(a);
-  setTimeout(()=>URL.revokeObjectURL(a.href),2000);
-  markClean();
+/* ============================================================ PDF FILES ============================================================ */
+/* Exports are PDFs: readable pages (comments, class list, banks) plus the full data
+   attached inside as an embedded JSON file (EmbeddedFiles name tree + Filespec,
+   AFRelationship /Data). Import data / Add a shared bank read that attachment back.
+   Written by hand so the app stays one dependency-free file:
+   - Text uses the PDF standard fonts Helvetica / Helvetica-Bold in WinAnsiEncoding,
+     so only Western European characters display; anything else is drawn as "?"
+     (the PDF says so) while the attached data keeps the exact text.
+   - Widths below are Adobe's Core14 AFM metrics for WinAnsi codes 32-255 (1/1000 em),
+     used for line wrapping. Source: Adobe Helvetica.afm / Helvetica-Bold.afm
+     (Copyright Adobe Systems; the AFM files may be used and distributed for any purpose).
+   - Streams are FlateDecode-compressed with CompressionStream("deflate") (zlib, as PDF
+     expects) when the browser has it, otherwise stored plain. */
+const PDF_WIDTHS = {
+  F1: [278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584,0,556,0,222,556,333,1000,556,556,333,1000,667,333,1000,0,611,0,0,222,222,333,333,350,556,1000,333,1000,500,333,944,0,500,667,278,333,556,556,556,556,260,556,333,737,370,556,584,333,737,333,400,584,333,333,333,556,537,278,333,333,365,556,834,834,834,611,667,667,667,667,667,667,1000,722,667,667,667,667,278,278,278,278,722,722,778,778,778,778,778,584,778,722,722,722,722,667,667,611,556,556,556,556,556,556,889,500,556,556,556,556,278,278,278,278,556,556,556,556,556,556,556,584,611,556,556,556,556,500,556,500],
+  F2: [278,333,474,556,556,889,722,238,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,333,333,584,584,584,611,975,722,722,722,722,667,611,778,722,278,556,722,611,833,722,778,667,778,722,667,611,722,667,944,667,667,611,333,278,333,584,556,333,556,611,556,611,556,333,611,611,278,278,556,278,889,611,611,611,611,389,556,333,611,556,778,556,556,500,389,280,389,584,0,556,0,278,556,500,1000,556,556,333,1000,667,333,1000,0,611,0,0,278,278,500,500,350,556,1000,333,1000,556,333,944,0,500,667,278,333,556,556,556,556,280,556,333,737,370,556,584,333,737,333,400,584,333,333,333,611,556,278,333,333,365,556,834,834,834,611,722,722,722,722,722,722,1000,722,667,667,667,667,278,278,278,278,722,722,778,778,778,778,778,584,778,722,722,722,722,667,667,611,556,556,556,556,556,556,889,556,556,556,556,556,278,278,278,278,611,611,611,611,611,611,611,584,611,611,611,611,611,556,611,556]
+};
+/* Unicode -> WinAnsi byte for the 0x80-0x9F block; 0x20-0x7E and 0xA0-0xFF map to themselves. */
+const WIN_HI = {0x20AC:0x80,0x201A:0x82,0x0192:0x83,0x201E:0x84,0x2026:0x85,0x2020:0x86,0x2021:0x87,0x02C6:0x88,0x2030:0x89,0x0160:0x8A,0x2039:0x8B,0x0152:0x8C,0x017D:0x8E,
+  0x2018:0x91,0x2019:0x92,0x201C:0x93,0x201D:0x94,0x2022:0x95,0x2013:0x96,0x2014:0x97,0x02DC:0x98,0x2122:0x99,0x0161:0x9A,0x203A:0x9B,0x0153:0x9C,0x017E:0x9E,0x0178:0x9F};
+/* Close look-alikes for common characters outside WinAnsi (no "?" for these). */
+const WIN_SUBST = {0x2010:"-",0x2011:"-",0x2012:"-",0x2212:"-",0x00AD:"",0x2009:" ",0x200A:" ",0x202F:" ",0x2007:" ",0x200B:"",0x200C:"",0x200D:"",0xFEFF:"",0x2032:"'",0x2033:'"',0x2192:"->",0x2190:"<-",0x21E5:"->",0x2264:"<=",0x2265:">="};
+/* Encode text for a WinAnsi font: returns byte values; pdfLost is set when a character
+   had to be drawn as "?". */
+let pdfLost=false;
+function winAnsi(str){
+  const out=[];
+  for(const ch of String(str==null?"":str).normalize("NFC")){
+    const c=ch.codePointAt(0);
+    if(c===9){ out.push(32); continue; }
+    if(c<32) continue;
+    if((c>=32 && c<=126) || (c>=0xA0 && c<=0xFF)){ out.push(c); continue; }
+    if(WIN_HI[c]){ out.push(WIN_HI[c]); continue; }
+    if(c in WIN_SUBST){ for(const s of WIN_SUBST[c]) out.push(s.charCodeAt(0)); continue; }
+    out.push(63); pdfLost=true;
+  }
+  return out;
 }
+function pdfTextWidth(bytes, font, size){
+  const w=PDF_WIDTHS[font]; let t=0;
+  for(const b of bytes) t+=(b>=32 ? w[b-32] : 0);
+  return t*size/1000;
+}
+/* Greedy word wrap on WinAnsi bytes; over-long words are broken by character. */
+function pdfWrap(text, font, size, maxW){
+  const lines=[];
+  String(text==null?"":text).split("\n").forEach(para=>{
+    const words=winAnsi(para).reduce((acc,b)=>{ if(b===32){ acc.push([]); } else acc[acc.length-1].push(b); return acc; }, [[]]);
+    let line=[];
+    words.forEach(word=>{
+      if(!word.length && !line.length) return;
+      const cand=line.length ? line.concat([32],word) : word;
+      if(pdfTextWidth(cand,font,size)<=maxW){ line=cand; return; }
+      if(line.length) lines.push(line);
+      line=[];
+      let w=word;
+      while(pdfTextWidth(w,font,size)>maxW){            // break a word longer than the line
+        let n=1; while(n<w.length && pdfTextWidth(w.slice(0,n+1),font,size)<=maxW) n++;
+        lines.push(w.slice(0,n)); w=w.slice(n);
+      }
+      line=w;
+    });
+    lines.push(line);
+  });
+  return lines;
+}
+function pdfStr(bytes){        // a PDF literal string, ASCII-only on disk
+  let s="(";
+  for(const b of bytes){
+    if(b===40||b===41||b===92) s+="\\"+String.fromCharCode(b);
+    else if(b<32||b>126) s+="\\"+b.toString(8).padStart(3,"0");
+    else s+=String.fromCharCode(b);
+  }
+  return s+")";
+}
+function pdfHexUtf16(str){     // text string for titles / file names: UTF-16BE with BOM
+  let h="<FEFF";
+  for(let i=0;i<str.length;i++) h+=str.charCodeAt(i).toString(16).padStart(4,"0").toUpperCase();
+  return h+">";
+}
+function pdfDate(d){
+  const p=n=>String(n).padStart(2,"0");
+  return "D:"+d.getUTCFullYear()+p(d.getUTCMonth()+1)+p(d.getUTCDate())+p(d.getUTCHours())+p(d.getUTCMinutes())+p(d.getUTCSeconds())+"Z";
+}
+
+/* ---- Page layout: a simple top-to-bottom flow on US Letter pages ---- */
+const PDF_PAGE={w:612, h:792, margin:54, bottom:64};
+const PDF_INK="0.137 0.137 0.122", PDF_SOFT="0.38 0.37 0.33", PDF_ACCENT="0.059 0.435 0.388";
+function pdfLayout(){
+  const L={pages:[], y:0, cur:null};
+  const textW=PDF_PAGE.w-2*PDF_PAGE.margin;
+  L.width=textW;
+  L.newPage=()=>{ L.cur=[]; L.pages.push(L.cur); L.y=PDF_PAGE.h-PDF_PAGE.margin; };
+  L.room=()=>L.y-PDF_PAGE.bottom;
+  L.ensure=h=>{ if(!L.cur || L.room()<h) L.newPage(); };
+  L.line=(bytes, o)=>{
+    o=o||{}; const size=o.size||10, lead=o.lead||size*1.4;
+    L.ensure(lead);
+    L.y-=lead;
+    L.cur.push("BT /"+(o.font||"F1")+" "+size+" Tf "+(o.color||PDF_INK)+" rg "+((PDF_PAGE.margin+(o.indent||0)).toFixed(2))+" "+(L.y+lead-size).toFixed(2)+" Td "+pdfStr(bytes)+" Tj ET");
+  };
+  /* Wrapped paragraph; o: {font,size,indent,gap,color} */
+  L.para=(text, o)=>{
+    o=o||{}; const size=o.size||10;
+    pdfWrap(text, o.font||"F1", size, textW-(o.indent||0)).forEach(b=>L.line(b,o));
+    if(o.gap) L.y-=o.gap;
+  };
+  L.heading=(text, level)=>{
+    const size = level===1 ? 18 : level===2 ? 14 : 11.5;
+    L.ensure(size*1.4*2 + 30);                        // never leave a heading alone at the bottom
+    if(L.y<PDF_PAGE.h-PDF_PAGE.margin) L.y-= level===1 ? 4 : 10;
+    L.para(text, {font:"F2", size, color: level===3 ? PDF_INK : PDF_ACCENT, gap: level===1 ? 4 : 3});
+  };
+  L.rule=()=>{ L.ensure(10); L.y-=5; L.cur.push("0.80 0.76 0.67 RG 0.6 w "+PDF_PAGE.margin+" "+L.y.toFixed(2)+" m "+(PDF_PAGE.w-PDF_PAGE.margin)+" "+L.y.toFixed(2)+" l S"); L.y-=7; };
+  L.space=h=>{ L.y-=h; };
+  /* Measure what a block would take, to keep a student's comment on one page when it fits. */
+  L.keep=(lines, size)=>{ const h=lines*(size||10)*1.4+18; if(L.room()<h && h<PDF_PAGE.h-PDF_PAGE.margin-PDF_PAGE.bottom) L.newPage(); };
+  return L;
+}
+async function pdfDeflate(bytes){
+  if(typeof CompressionStream==="undefined") return null;
+  try{
+    const out=await new Response(new Blob([bytes]).stream().pipeThrough(new CompressionStream("deflate"))).arrayBuffer();
+    return new Uint8Array(out);
+  }catch(e){ return null; }
+}
+/* Assemble the PDF file: pages (arrays of content operators), document info and one
+   attached file. Returns a Blob. */
+async function buildPdf(opts){
+  const enc=new TextEncoder();
+  const ascii=s=>{ const a=new Uint8Array(s.length); for(let i=0;i<s.length;i++) a[i]=s.charCodeAt(i)&255; return a; };
+  const now=new Date();
+  const n=opts.pages.length;
+  // footers ("Page x of n") go on every page once the count is known
+  opts.pages.forEach((ops,i)=>{
+    const left=winAnsi(opts.footer||"E-Marking"), right=winAnsi("Page "+(i+1)+" of "+n);
+    ops.push("BT /F1 8 Tf "+PDF_SOFT+" rg "+PDF_PAGE.margin+" 32 Td "+pdfStr(left)+" Tj ET");
+    ops.push("BT /F1 8 Tf "+PDF_SOFT+" rg "+(PDF_PAGE.w-PDF_PAGE.margin-pdfTextWidth(right,"F1",8)).toFixed(2)+" 32 Td "+pdfStr(right)+" Tj ET");
+  });
+  const objs=[];                                   // objs[i] = array of byte chunks for object i+1
+  const add=chunks=>{ objs.push(chunks); return objs.length; };
+  const ref=id=>id+" 0 R";
+  const stream=async (dict, raw)=>{
+    const z=await pdfDeflate(raw);
+    const body=z||raw;
+    return [ascii("<< "+dict+(z?" /Filter /FlateDecode":"")+" /Length "+body.length+" >>\nstream\n"), body, ascii("\nendstream")];
+  };
+  const catalogId=add(null), pagesId=add(null);
+  const f1=add([ascii("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>")]);
+  const f2=add([ascii("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>")]);
+  const json=enc.encode(opts.attachment.json);
+  const efId=add(await stream("/Type /EmbeddedFile /Subtype /application#2Fjson /Params << /Size "+json.length+" /ModDate ("+pdfDate(now)+") >>", json));
+  const fsId=add([ascii("<< /Type /Filespec /F "+pdfStr(winAnsi(opts.attachment.name))+" /UF "+pdfHexUtf16(opts.attachment.name)+
+    " /Desc "+pdfHexUtf16(opts.attachment.desc)+" /EF << /F "+ref(efId)+" /UF "+ref(efId)+" >> /AFRelationship /Data >>")]);
+  const infoId=add([ascii("<< /Title "+pdfHexUtf16(opts.title)+" /Creator (E-Marking Comment Builder) /Producer (E-Marking) /CreationDate ("+pdfDate(now)+") >>")]);
+  const pageIds=[];
+  for(const ops of opts.pages){
+    const cId=add(await stream("", ascii(ops.join("\n"))));
+    pageIds.push(add([ascii("<< /Type /Page /Parent "+ref(pagesId)+" /MediaBox [0 0 "+PDF_PAGE.w+" "+PDF_PAGE.h+"] /Resources << /Font << /F1 "+ref(f1)+" /F2 "+ref(f2)+" >> >> /Contents "+ref(cId)+" >>")]));
+  }
+  objs[pagesId-1]=[ascii("<< /Type /Pages /Kids ["+pageIds.map(ref).join(" ")+"] /Count "+pageIds.length+" >>")];
+  objs[catalogId-1]=[ascii("<< /Type /Catalog /Pages "+ref(pagesId)+" /Names << /EmbeddedFiles << /Names ["+pdfStr(winAnsi(opts.attachment.name))+" "+ref(fsId)+"] >> >> /AF ["+ref(fsId)+"] /Lang (en) /ViewerPreferences << /DisplayDocTitle true >> >>")];
+  // file body + cross-reference table
+  const parts=[ascii("%PDF-1.7\n%"), new Uint8Array([0xE2,0xE3,0xCF,0xD3]), ascii("\n")];
+  let off=parts.reduce((t,p)=>t+p.length,0);
+  const offsets=[];
+  objs.forEach((chunks,i)=>{
+    offsets.push(off);
+    const all=[ascii((i+1)+" 0 obj\n")].concat(chunks,[ascii("\nendobj\n")]);
+    all.forEach(c=>{ parts.push(c); off+=c.length; });
+  });
+  const idHex=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,"0")).join("");
+  let xref="xref\n0 "+(objs.length+1)+"\n0000000000 65535 f \n";
+  offsets.forEach(o=>{ xref+=String(o).padStart(10,"0")+" 00000 n \n"; });
+  xref+="trailer\n<< /Size "+(objs.length+1)+" /Root "+ref(catalogId)+" /Info "+ref(infoId)+" /ID [<"+idHex+"> <"+idHex+">] >>\nstartxref\n"+off+"\n%%EOF\n";
+  parts.push(ascii(xref));
+  return new Blob(parts,{type:"application/pdf"});
+}
+
+/* ---- Reading files back: E-Marking PDF (attached JSON), old .json, old downloaded .html ---- */
+async function pdfInflate(bytes){
+  if(typeof DecompressionStream==="undefined") throw new Error("This browser can’t unpack compressed PDF data. Try a current version of Chrome, Edge, Firefox or Safari.");
+  const out=await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate"))).arrayBuffer();
+  return new Uint8Array(out);
+}
+/* Every embedded file in a PDF, decoded as text. Finds each stream whose dictionary
+   says /Type /EmbeddedFile; works on our own files and on ones another app re-saved,
+   as long as the attachment is still there. */
+async function pdfEmbeddedTexts(bytes){
+  const s=new TextDecoder("latin1").decode(bytes);  // one char per byte, so indexes match bytes
+  const out=[];
+  const re=/\/Type\s*\/EmbeddedFile(?![A-Za-z])/g;
+  let m;
+  while((m=re.exec(s))){
+    const objStart=s.lastIndexOf(" obj",m.index);
+    const kw=s.indexOf("stream",m.index);
+    if(kw<0) continue;
+    const dict=s.slice(objStart<0?Math.max(0,m.index-500):objStart, kw);
+    let start=kw+6; if(s[start]==="\r") start++; if(s[start]==="\n") start++;
+    const lenM=dict.match(/\/Length\s+(\d+)(?!\s+\d+\s+R)/);
+    let end = lenM ? start+Number(lenM[1]) : -1;
+    if(end<0 || !/^\s*endstream/.test(s.slice(end,end+20))){
+      end=s.indexOf("endstream",start); if(end<0) continue;
+      while(end>start && (s[end-1]==="\n"||s[end-1]==="\r")) end--;
+    }
+    let data=bytes.slice(start,end);
+    try{
+      if(/\/FlateDecode/.test(dict)) data=await pdfInflate(data);
+      else if(/\/Filter/.test(dict)) continue;         // a filter we don't read
+      out.push(new TextDecoder("utf-8").decode(data));
+    }catch(e){ /* unreadable attachment: try the next one */ }
+  }
+  return out;
+}
+function looksLikeEmarking(d){ return !!(d && typeof d==="object" && ((d.emarkingBank && d.bank) || (d.banks && d.meta) || (d.stems && d.descriptors && Array.isArray(d.students)))); }
+/* Read any supported file and return the E-Marking object inside it. Throws an Error
+   with a message meant for the teacher. */
+async function readEmarkingFile(file){
+  const bytes=new Uint8Array(await file.arrayBuffer());
+  const head=new TextDecoder("latin1").decode(bytes.slice(0,1024));
+  if(head.indexOf("%PDF-")>=0){
+    const texts=await pdfEmbeddedTexts(bytes);
+    for(const t of texts){ try{ const d=JSON.parse(t); if(looksLikeEmarking(d)) return d; }catch(e){} }
+    throw new Error(texts.length
+      ? "This PDF has an attachment, but it isn’t E-Marking data."
+      : "This PDF doesn’t contain E-Marking data. Only PDFs exported from E-Marking can be imported — and if the file was edited and saved again in another PDF app, that app may have removed the attached data. Try the original export.");
+  }
+  const text=new TextDecoder("utf-8").decode(bytes);
+  const island=text.match(/<script id="emarking-saved-data" type="application\/json">([\s\S]*?)<\/script>/);
+  if(island){                                         // an old "Download copy" .html file
+    const raw=island[1].trim();
+    if(!raw) throw new Error("That E-Marking page has no saved work inside it.");
+    const d=JSON.parse(raw); if(looksLikeEmarking(d)) return d;
+  }
+  let d;
+  try{ d=JSON.parse(text); }catch(e){ throw new Error("That file isn’t an E-Marking PDF, data file or saved copy."); }
+  if(!looksLikeEmarking(d)) throw new Error("That file doesn’t look like E-Marking data.");
+  return d;
+}
+function downloadBlob(blob, name){
+  const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+}
+function dateStamp(d){ d=d||new Date(); const p=n=>String(n).padStart(2,"0"); return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate()); }
+function slug(s){ return String(s||"").toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"") || "bank"; }
+
+/* ---- What the exported PDFs show ---- */
+const PRONOUN_LABEL={name:"name only", she:"she / her", he:"he / him", they:"they / them"};
+/* Run fn with another subject active (the comment builders read the active subject). */
+function withSubject(name, fn){
+  const prev=state.meta.activeSubject; state.meta.activeSubject=name;
+  try{ return fn(); } finally{ state.meta.activeSubject=prev; }
+}
+function hasWorkIn(stu, subject){
+  const w=stu.work && stu.work[subject];
+  return !!(w && ((w.strengths&&w.strengths.length)||(w.growths&&w.growths.length)||(w.others&&w.others.length)||(w.note&&w.note.trim())));
+}
+function pdfClassList(L, subjects){
+  L.heading("Class list", 2);
+  if(!state.students.length){ L.para("No students yet.", {color:PDF_SOFT}); return; }
+  state.students.forEach(stu=>{
+    const parts=subjects.filter(sub=>hasWorkIn(stu,sub)).map(sub=>sub+": "+withSubject(sub,()=>studentStatus(stu).label));
+    L.keep(2);
+    L.para(nameOf(stu)+"  —  "+(PRONOUN_LABEL[stu.pronoun]||"name only"), {font:"F2", size:10});
+    L.para(parts.length ? parts.join("   ·   ") : "No comments yet"+(subjects.length===1?" in "+subjects[0]:"")+".", {indent:12, color:PDF_SOFT, size:9.5, gap:3});
+  });
+}
+function pdfComments(L, subject){
+  L.heading(subject+" — comments", 2);
+  const list=state.students.filter(stu=>hasWorkIn(stu,subject));
+  if(!list.length){ L.para("No comments written yet.", {color:PDF_SOFT}); return; }
+  withSubject(subject, ()=>{
+    list.forEach(stu=>{
+      const lines=buildComment(stu);
+      const est=1+lines.reduce((t,l)=>t+pdfWrap(l.t, l.h?"F2":"F1", 10, L.width).length, 0);
+      L.keep(est);
+      L.heading(nameOf(stu), 3);
+      lines.forEach(l=>{ if(!l.t){ L.space(5); return; } L.para(l.t, {font:l.h?"F2":"F1", size:10}); });
+      L.space(8);
+    });
+  });
+}
+function pdfBank(L, name, bank, withTitle){
+  if(withTitle!==false) L.heading("Comment bank: "+name, 2);
+  const flags=[bank.division ? "Division "+bank.division : "", bank.headNoun==="understanding" ? "lines say “understanding”" : "",
+    bank.usesUnits ? "uses units" : "", bank.leveledEvidence ? "evidence varies by level" : ""].filter(Boolean);
+  if(flags.length) L.para(flags.join("  ·  "), {color:PDF_SOFT, size:9.5, gap:2});
+  const stemLabel=id=>{ const s=byId(bank.stems||[],id); return s ? s.label : ""; };
+  const bullet=(t,o)=>L.para("• "+t, Object.assign({indent:8, size:9.5}, o||{}));
+  L.heading("Stems", 3);
+  (bank.stems||[]).forEach(s=>{ L.para(s.label||"(unnamed)", {font:"F2", size:9.5}); L.para(s.prep||"", {indent:12, size:9.5, gap:2}); });
+  L.heading("Proficiency words", 3);
+  ["4","3","2","1"].forEach(l=>L.para("Level "+l+":  "+((bank.descriptors||{})[l]||[]).join(", "), {size:9.5}));
+  if(bank.usesUnits && (bank.units||[]).length){
+    L.heading("Units", 3);
+    bank.units.forEach(u=>bullet((u.label||"")+"  —  "+(u.context||"")+(u.hidden?"  (hidden)":"")));
+  }
+  (bank.stems||[]).forEach(st=>{
+    const tasks=(bank.tasks||[]).filter(t=>t.stemId===st.id);
+    if(!tasks.length) return;
+    L.heading("Evidence — "+st.label, 3);
+    tasks.forEach(t=>{
+      const unit=bank.usesUnits ? byId(bank.units||[],t.unitId) : null;
+      bullet((t.text||"")+(unit?"  ["+unit.label+"]":""));
+      if(bank.leveledEvidence && t.byLevel) ["4","3","2","1"].forEach(l=>{ if(t.byLevel[l] && t.byLevel[l]!==t.text) L.para(l+":  "+t.byLevel[l], {indent:22, size:9, color:PDF_SOFT}); });
+    });
+  });
+  if((bank.assignments||[]).length){
+    L.heading("Assignments", 3);
+    L.para("Lead-in: "+(bank.assignmentConnector||"This was observed in {a}"), {size:9.5, color:PDF_SOFT});
+    bank.assignments.forEach(a=>bullet((a.text||"")+"  ("+(a.stemId ? stemLabel(a.stemId) : "all stems")+")"));
+  }
+  [["actions","Next-step focus"],["nextSteps","Goals"]].forEach(([key,title])=>{
+    const items=bank[key]||[]; if(!items.length) return;
+    L.heading(title, 3);
+    [{id:"",label:"All stems"}].concat((bank.stems||[]).map(s=>({id:s.id,label:s.label}))).forEach(g=>{
+      const its=items.filter(x=>(x.stemId||"")===g.id); if(!its.length) return;
+      L.para(g.label, {font:"F2", size:9.5});
+      its.forEach(x=>bullet(x.text||""));
+    });
+  });
+  L.space(6);
+}
+function pdfOtherComments(L){
+  L.heading("Other comments (shared by all subjects)", 2);
+  state.otherComments.forEach(oc=>{ L.para(oc.label||"", {font:"F2", size:9.5}); L.para(oc.text||"", {indent:12, size:9.5, gap:3}); });
+}
+/* Lay a document out twice: the first pass only finds out whether any character has
+   to be drawn as "?", so the second can add a note about it (and leave no gap when
+   there is none). compose(L, note) draws everything; it calls note() where the note goes. */
+const PDF_LOST_NOTE="Some names or words use characters this PDF can\u2019t display, so they appear as \u201c?\u201d here. They are stored exactly in the attached data and come back in full when you import this file.";
+function pdfCompose(compose){
+  pdfLost=false;
+  const dry=pdfLayout(); dry.newPage(); compose(dry, ()=>{});
+  const needNote=pdfLost;
+  const L=pdfLayout(); L.newPage();
+  compose(L, ()=>{ if(needNote) L.para(PDF_LOST_NOTE, {size:9, color:"0.56 0.34 0.06", gap:2}); });
+  return L;
+}
+
+/* ---- Export: backup of everything (Export PDF) ---- */
+async function exportBackupPdf(o){
+  const now=new Date();
+  const data=clone(state); delete data.activeId; data.meta.savedAt=now.toISOString();
+  const subjects = o.scope==="current" ? [state.meta.activeSubject] : subjectNames();
+  const withComments = subjects.filter(sub=>state.students.some(stu=>hasWorkIn(stu,sub)));
+  const L=pdfCompose((L, note)=>{
+    L.heading("E-Marking \u2014 saved work", 1);
+    L.para("Saved "+fmtTime(now.toISOString())+"   \u00b7   "+state.students.length+(state.students.length===1?" student":" students")+"   \u00b7   "+subjectNames().length+" comment banks", {color:PDF_SOFT, size:9.5, gap:6});
+    L.para("This PDF is a backup of your E-Marking work. All of it \u2014 every subject\u2019s comment bank and comments, and your class list \u2014 is attached inside this file. To restore it, open E-Marking, click Import data and choose this PDF.", {size:10, gap:3});
+    L.para("Shown below: "+(o.scope==="current" ? "comments for "+state.meta.activeSubject : "comments for every subject")+(o.classList?", the class list":"")+(o.banks?", and the comment bank"+(subjects.length===1?"":"s"):"")+".", {size:10, color:PDF_SOFT, gap:2});
+    note();
+    L.rule();
+    if(o.classList) pdfClassList(L, subjects);
+    if(subjects.length===1 || withComments.length===0) subjects.forEach(sub=>pdfComments(L, sub));
+    else {
+      withComments.forEach(sub=>pdfComments(L, sub));
+      const none=subjects.filter(sub=>withComments.indexOf(sub)<0);
+      if(none.length){ L.space(4); L.para("No comments yet in: "+none.join(", ")+".", {color:PDF_SOFT, size:9.5}); }
+    }
+    if(o.banks){ subjects.forEach(sub=>{ L.newPage(); pdfBank(L, sub, state.banks[sub]); }); L.newPage(); pdfOtherComments(L); }
+  });
+  const stamp=dateStamp(now);
+  const blob=await buildPdf({pages:L.pages, title:"E-Marking backup — "+stamp, footer:"E-Marking backup · "+stamp,
+    attachment:{name:"emarking-data.json", json:JSON.stringify(data), desc:"E-Marking data: every comment bank and the class list. Restore it in E-Marking with Import data."}});
+  downloadBlob(blob, "emarking-backup-"+stamp+".pdf");
+  markClean();
+  announce("Saved a backup PDF.");
+}
+function openExportDialog(){
+  const cur=state.meta.activeSubject;
+  const dlg=openDialog(
+    '<h2>Export a backup PDF</h2>'+
+    '<p class="modal-note">The PDF holds <b>all</b> your work — every subject’s comment bank and comments, and your class list — attached inside it, so <b>Import data</b> can restore everything. Choose what it shows when someone opens it:</p>'+
+    '<fieldset class="apply-list"><legend>Comments to show</legend>'+
+      '<label class="settings-row"><input type="radio" name="exScope" value="all" checked> Every subject</label>'+
+      '<label class="settings-row"><input type="radio" name="exScope" value="current"> Only '+esc(cur)+'</label>'+
+    '</fieldset>'+
+    '<label class="settings-row"><input type="checkbox" id="exClass" checked> Class list summary (pronouns and each subject’s status)</label>'+
+    '<label class="settings-row"><input type="checkbox" id="exBanks"> Comment bank contents (stems, evidence, next steps — adds several pages)</label>'+
+    '<p class="modal-note">Keep the PDF somewhere safe, such as a cloud drive. If you edit it and save it again in another PDF app, check that Import data still accepts it: some apps remove attached data.</p>'+
+    '<div class="modal-actions"><button type="button" class="btn primary" id="exGo">Download PDF</button><button type="button" class="btn" id="exCancel">Cancel</button></div>',
+    {width:"540px"});
+  dlg.querySelector("#exCancel").addEventListener("click", ()=>dlg.close());
+  dlg.querySelector("#exGo").addEventListener("click", async e=>{
+    const btn=e.currentTarget; btn.disabled=true; btn.textContent="Preparing…";
+    const o={scope:dlg.querySelector('input[name="exScope"]:checked').value, classList:dlg.querySelector("#exClass").checked, banks:dlg.querySelector("#exBanks").checked};
+    try{ await exportBackupPdf(o); dlg.close(); }
+    catch(err){ btn.disabled=false; btn.textContent="Download PDF"; alert("Couldn’t make the PDF: "+err.message); }
+  });
+}
+/* ---- Export: one subject's bank to share (Share this bank) ---- */
+async function exportBank(){
+  const payload=buildBankPayload(), name=state.meta.activeSubject, now=new Date();
+  const L=pdfCompose((L, note)=>{
+    L.heading("E-Marking comment bank: "+name, 1);
+    L.para("Shared "+fmtTime(now.toISOString()), {color:PDF_SOFT, size:9.5, gap:6});
+    L.para("This PDF holds one subject\u2019s comment bank, attached inside the file \u2014 no class list and no student comments. To add it to E-Marking: open the Comment bank tab, click Add a shared bank and choose this PDF.", {size:10, gap:2});
+    note();
+    L.rule();
+    pdfBank(L, name, payload.bank, false);
+  });
+  const stamp=dateStamp(now);
+  const blob=await buildPdf({pages:L.pages, title:"E-Marking comment bank — "+name, footer:"E-Marking comment bank · "+name,
+    attachment:{name:"emarking-bank-"+slug(name)+".json", json:JSON.stringify(payload,null,2), desc:"E-Marking comment bank “"+name+"”. Add it in E-Marking with Add a shared bank."}});
+  downloadBlob(blob, "emarking-bank-"+slug(name)+"-"+stamp+".pdf");
+  announce("Saved the "+name+" bank as a PDF.");
+}
+
 /* Build, validate, normalize and install `state` from a parsed data object.
    Shared by Import (.json) and by the baked-in copy loader on startup. */
 /* Ensure a single bank object has every field the app expects (used on full
@@ -3237,22 +3637,18 @@ function loadStateFromObject(d){
   state.activeId = state.students[0]?.id || null;
   return true;
 }
-function importData(file){
-  const r=new FileReader();
-  r.onload=()=>{
-    try{
-      const d=JSON.parse(r.result);
-      if(d && d.emarkingBank && d.bank){
-        alert("That\u2019s a single shared comment bank, not a full data file.\n\nOpen the Comment bank tab and use \u201cAdd a shared bank\u201d to load it.");
-        return;
-      }
-      if(!loadStateFromObject(d)){ alert("That file doesn\u2019t look like an E-Marking data file."); return; }
-      markClean(); scheduleAutosave();
-      render(); renderBank();
-      announce("Imported your data file.");
-    }catch(e){ alert("Couldn't read that file: "+e.message); }
-  };
-  r.readAsText(file);
+/* Import data: an E-Marking backup PDF, or an older .json export / downloaded .html copy. */
+async function importData(file){
+  let d;
+  try{ d=await readEmarkingFile(file); }catch(e){ alert(e.message); return; }
+  if(d.emarkingBank && d.bank){
+    alert("That\u2019s a single shared comment bank, not a full backup.\n\nOpen the Comment bank tab and use \u201cAdd a shared bank\u201d to load it.");
+    return;
+  }
+  if(!loadStateFromObject(d)){ alert("That file doesn\u2019t look like E-Marking data."); return; }
+  markClean(); scheduleAutosave();
+  render(); renderBank();
+  announce("Imported your data.");
 }
 
 /* ---- Bulk roster entry: paste a class list, one student per line ---- */
@@ -3343,16 +3739,6 @@ function buildBankPayload(){
   delete payload.bank.otherComments;                        // global, not part of a subject bank
   return payload;
 }
-function exportBank(){
-  const payload = buildBankPayload();
-  const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
-  const d=new Date(), p=n=>String(n).padStart(2,"0");
-  const stamp=d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate());
-  const subj=(state.meta.activeSubject||"bank").toLowerCase().replace(/\s+/g,"-");
-  const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="emarking-bank-"+subj+"-"+stamp+".json";
-  document.body.appendChild(a); a.click(); document.body.removeChild(a);
-  setTimeout(()=>URL.revokeObjectURL(a.href),3000);
-}
 
 /* ---- Submit a bank to the project (community contribution) ----
    No network/token/storage: copies the JSON to the clipboard and opens a pre-filled
@@ -3400,32 +3786,28 @@ function showSubmitModal(issueUrl, json){
   ov.querySelector("#sOpen").addEventListener("click",()=>{ window.open(issueUrl,"_blank"); });
   setTimeout(()=>{ const t=ov.querySelector("textarea"); if(t) t.select(); },30);   // make manual copy easy
 }
-function importBank(file){
-  const r=new FileReader();
-  r.onload=()=>{
-    try{
-      const d=JSON.parse(r.result);
-      if(!d || !d.emarkingBank || !d.bank){
-        alert(d && d.banks ? "That looks like a full data file (all subjects). Use \u201cImport data\u201d at the top right to load it." : "That doesn\u2019t look like a shared comment bank file.");
-        return;
-      }
-      let name=(d.subject||"Imported bank").trim() || "Imported bank";
-      const bank=normalizeBank(clone(d.bank));
-      if(state.banks[name]){
-        const replace=confirm("You already have a bank called \u201c"+name+"\u201d.\n\nOK = replace it with the imported one.\nCancel = keep both (add the imported one as a separate copy).");
-        if(!replace){
-          const base=name+" (imported)"; let n=base, i=2;
-          while(state.banks[n]){ n=base+" "+i; i++; }
-          name=n;
-        }
-      }
-      state.banks[name]=bank;
-      state.meta.activeSubject=name;
-      setDirty(); render(); renderBank();
-      alert("Imported the \u201c"+name+"\u201d comment bank. It\u2019s now selected in the Bank menu.");
-    }catch(e){ alert("Couldn\u2019t read that file: "+e.message); }
-  };
-  r.readAsText(file);
+/* Add a shared bank: a bank PDF from Share this bank, or an older single-bank .json. */
+async function importBank(file){
+  let d;
+  try{ d=await readEmarkingFile(file); }catch(e){ alert(e.message); return; }
+  if(!d.emarkingBank || !d.bank){
+    alert(d.banks ? "That\u2019s a full backup (all subjects and the class list). Use \u201cImport data\u201d at the top right to load it." : "That doesn\u2019t look like a shared comment bank.");
+    return;
+  }
+  let name=(d.subject||"Imported bank").trim() || "Imported bank";
+  const bank=normalizeBank(clone(d.bank));
+  if(state.banks[name]){
+    const replace=confirm("You already have a bank called \u201c"+name+"\u201d.\n\nOK = replace it with the imported one.\nCancel = keep both (add the imported one as a separate copy).");
+    if(!replace){
+      const base=name+" (imported)"; let n=base, i=2;
+      while(state.banks[n]){ n=base+" "+i; i++; }
+      name=n;
+    }
+  }
+  state.banks[name]=bank;
+  state.meta.activeSubject=name;
+  setDirty(); render(); renderBank();
+  alert("Imported the \u201c"+name+"\u201d comment bank. It\u2019s now selected in the Bank menu.");
 }
 /* Tabs follow the WAI-ARIA tabs pattern: one tab in the Tab order (roving
    tabindex), Left/Right/Home/End move between tabs, inactive panels are hidden. */
@@ -3480,7 +3862,7 @@ document.getElementById("bulkAddBtn").addEventListener("click", openBulkAdd);
     else { fallbackCopy(t); flash(); }
   });
 })();
-document.getElementById("exportBtn").addEventListener("click", exportData);
+document.getElementById("exportBtn").addEventListener("click", openExportDialog);
 document.getElementById("importBtn").addEventListener("click", ()=>document.getElementById("fileInput").click());
 document.getElementById("fileInput").addEventListener("change", e=>{ if(e.target.files[0]){ importData(e.target.files[0]); e.target.value=""; } });
 document.getElementById("bankFileInput").addEventListener("change", e=>{ if(e.target.files[0]){ importBank(e.target.files[0]); e.target.value=""; } });

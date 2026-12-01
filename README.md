@@ -21,7 +21,9 @@ work is **autosaved in your browser's local storage on your own computer** (on b
 default; turn it off or clear it under **⚙ Settings**), so it is still there the next
 time you open the app in the same browser. Autosave is not a backup and does not
 follow you to another computer: for that, save explicitly through files you
-download and re-open (a baked copy of the page, or a `.json` export). Only the
+download and re-open — a **backup PDF** (**Export PDF**: a readable, printable PDF of
+your comments with all your data attached inside it, which **Import data** restores) or
+a baked copy of the page. Older `.json` exports still import. Only the
 built-in banks ship in this repository; class lists stay on your computer and in
 your own exported files, and are never committed here.
 
@@ -31,6 +33,10 @@ Three tabs: **Write comments** (class roster + comment builder), **Comment bank*
 (edit the wording and options for the current subject), and **Help**. A **Bank**
 picker switches subjects; nine subject banks ship by default. See the in-app
 **Help** tab for a full walkthrough.
+
+**Share this bank** saves one subject's comment bank as a PDF a colleague can read,
+with the bank attached; they add it with **Add a shared bank**. (Submitting a bank to
+this project still uses JSON, because it is pasted into a GitHub issue.)
 
 Built for working through a whole class quickly: **Copy & next** (or
 <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>X</kbd>) copies a comment and moves to the next
