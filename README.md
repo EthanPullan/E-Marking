@@ -14,13 +14,16 @@ JavaScript inline. No build step, no dependencies, no frameworks, no CDNs, no we
 fonts. Open it by double-clicking (works fully offline) or host it as a static
 site such as GitHub Pages.
 
-## Nothing leaves your browser
+## Nothing leaves your computer
 
-The page makes no network requests and uses no browser storage — nothing you type
-ever leaves your browser. You own your data: all saving and loading is explicit,
-through files you download and re-open (a baked copy of the page, or a `.json`
-export). Only the built-in banks ship in this repository; class lists stay in your
-own exported files and are never committed here.
+The page makes no network requests — nothing you type is ever sent anywhere. Your
+work is **autosaved in your browser's local storage on your own computer** (on by
+default; turn it off or clear it under **⚙ Settings**), so it is still there the next
+time you open the app in the same browser. Autosave is not a backup and does not
+follow you to another computer: for that, save explicitly through files you
+download and re-open (a baked copy of the page, or a `.json` export). Only the
+built-in banks ship in this repository; class lists stay on your computer and in
+your own exported files, and are never committed here.
 
 ## Using it
 
@@ -28,6 +31,14 @@ Three tabs: **Write comments** (class roster + comment builder), **Comment bank*
 (edit the wording and options for the current subject), and **Help**. A **Bank**
 picker switches subjects; nine subject banks ship by default. See the in-app
 **Help** tab for a full walkthrough.
+
+Built for working through a whole class quickly: **Copy & next** (or
+<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>X</kbd>) copies a comment and moves to the next
+student; **Apply to…** puts the same line on several students; the class list can be
+filtered by status and sorted A–Z; **All comments…** copies every comment as text or
+spreadsheet columns, downloads a CSV, or prints them; every removal can be undone; and
+**⚙ Settings** has a comment-length limit, dark mode and larger text. The app is
+keyboard- and screen-reader-accessible (WCAG 2.2 AA checks with axe-core pass).
 
 ## Contributing a comment bank
 
