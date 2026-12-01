@@ -327,7 +327,8 @@
   }
   .bank-item textarea.tx{min-height:38px;resize:vertical;font-family:var(--serif);font-size:13.5px}
   .bank-item .tag-sel{font-size:12px;padding:7px 8px;border:1px solid var(--control-line);border-radius:8px;background:var(--card);color:var(--ink-soft)}
-  .bank-item.unit-hidden{opacity:.5}
+  /* A hidden unit is muted without fading it, so its text keeps AA contrast. */
+  .bank-item.unit-hidden input.tx{background:var(--paper2);color:var(--ink-faint);font-style:italic}
   .hidden-note{font-size:12px;color:var(--ink-faint);font-style:italic;margin:6px 0 0}
   .unit-toggle{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:var(--ink-soft);cursor:pointer;white-space:nowrap;padding:6px 4px}
   .add-line{display:flex;gap:8px;margin-top:10px;align-items:center;flex-wrap:wrap}
@@ -791,9 +792,9 @@ const SCIENCE_BANK = {
   descriptors: DEFAULT_DESCRIPTORS,
   units:[
     {id:"un_chem",  label:"Chemistry",               context:"our chemistry unit"},
-    {id:"un_env",   label:"Environmental Chemistry", context:"our environmental chemistry unit"},
+    {id:"un_env",   label:"Environmental Chemistry", context:"our environmental chemistry unit", hidden:true},
     {id:"un_space", label:"Space and Exploration",   context:"our space and exploration unit"},
-    {id:"un_elec",  label:"Electricity",             context:"our electricity unit"}
+    {id:"un_elec",  label:"Electricity",             context:"our electricity unit", hidden:true}
   ],
   tasks:[
     // Understanding
@@ -1033,7 +1034,8 @@ const SOCIAL_BANK = {
 
 const MATH_BANK = {
   division:"III",
-  usesUnits:false,
+  usesUnits:true,
+  unitsInComment:false,
   stems:[
     {id:"ma_num",   label:"Numbers",               prep:"in developing {their} number sense and applying strategies for computation and estimation."},
     {id:"ma_pat",   label:"Patterns and Relations", prep:"in using algebraic reasoning to represent patterns and relationships."},
@@ -1041,38 +1043,51 @@ const MATH_BANK = {
     {id:"ma_stat",  label:"Stats and Probability", prep:"in using probability and data to make predictions and answer questions."}
   ],
   descriptors: clone(DEFAULT_DESCRIPTORS),
-  units:[],
+  // Fall units are shown; the rest start hidden (tick Show in Units to bring them back).
+  units:[
+    {id:"mu_rat",   label:"Rational Numbers",           context:"our rational numbers unit"},
+    {id:"mu_exp",   label:"Exponents",                  context:"our exponents unit"},
+    {id:"mu_sim",   label:"Similarity & Scale",         context:"our similarity and scale unit"},
+    {id:"mu_lineq", label:"Linear Equations",           context:"our linear equations unit"},
+    {id:"mu_poly",  label:"Polynomials",                context:"our polynomials unit",                hidden:true},
+    {id:"mu_linrel",label:"Linear Relations",           context:"our linear relations unit",           hidden:true},
+    {id:"mu_ineq",  label:"Inequalities",               context:"our inequalities unit",               hidden:true},
+    {id:"mu_sa",    label:"Surface Area",               context:"our surface area unit",               hidden:true},
+    {id:"mu_circ",  label:"Circle Geometry",            context:"our circle geometry unit",            hidden:true},
+    {id:"mu_sym",   label:"Symmetry",                   context:"our symmetry unit",                   hidden:true},
+    {id:"mu_stat",  label:"Statistics and Probability", context:"our statistics and probability unit", hidden:true}
+  ],
   tasks:[
     // Numbers
-    {id:"mn1", stemId:"ma_num", unitId:"", text:"completed a rational numbers unit test."},
-    {id:"mn2", stemId:"ma_num", unitId:"", text:"created a visual representation of the number sets."},
-    {id:"mn3", stemId:"ma_num", unitId:"", text:"completed a rational numbers in-class assignment with a chosen partner."},
-    {id:"mn4", stemId:"ma_num", unitId:"", text:"completed a quiz on powers and exponents."},
-    {id:"mn5", stemId:"ma_num", unitId:"", text:"completed a test on powers and exponents."},
+    {id:"mn1", stemId:"ma_num", unitId:"mu_rat", text:"completed a rational numbers unit test."},
+    {id:"mn2", stemId:"ma_num", unitId:"mu_rat", text:"created a visual representation of the number sets."},
+    {id:"mn3", stemId:"ma_num", unitId:"mu_rat", text:"completed a rational numbers in-class assignment with a chosen partner."},
+    {id:"mn4", stemId:"ma_num", unitId:"mu_exp", text:"completed a quiz on powers and exponents."},
+    {id:"mn5", stemId:"ma_num", unitId:"mu_exp", text:"completed a test on powers and exponents."},
     // Patterns and Relations
-    {id:"mp1", stemId:"ma_pat", unitId:"", text:"completed a linear equations unit test."},
-    {id:"mp2", stemId:"ma_pat", unitId:"", text:"completed a solving linear equations in-class assignment with a chosen partner."},
-    {id:"mp3", stemId:"ma_pat", unitId:"", text:"completed a polynomials in-class assignment with a chosen partner."},
-    {id:"mp4", stemId:"ma_pat", unitId:"", text:"completed a polynomials unit test."},
-    {id:"mp5", stemId:"ma_pat", unitId:"", text:"completed a linear relations in-class assignment with a chosen partner."},
-    {id:"mp6", stemId:"ma_pat", unitId:"", text:"completed a linear relations unit test."},
-    {id:"mn6", stemId:"ma_pat", unitId:"", text:"completed an inequalities in-class assignment with a chosen partner."},
-    {id:"mn7", stemId:"ma_pat", unitId:"", text:"completed an inequalities unit test."},
-    {id:"mq1", stemId:"ma_pat", unitId:"", text:"completed an inequalities quiz."},
+    {id:"mp1", stemId:"ma_pat", unitId:"mu_lineq", text:"completed a linear equations unit test."},
+    {id:"mp2", stemId:"ma_pat", unitId:"mu_lineq", text:"completed a solving linear equations in-class assignment with a chosen partner."},
+    {id:"mp3", stemId:"ma_pat", unitId:"mu_poly", text:"completed a polynomials in-class assignment with a chosen partner."},
+    {id:"mp4", stemId:"ma_pat", unitId:"mu_poly", text:"completed a polynomials unit test."},
+    {id:"mp5", stemId:"ma_pat", unitId:"mu_linrel", text:"completed a linear relations in-class assignment with a chosen partner."},
+    {id:"mp6", stemId:"ma_pat", unitId:"mu_linrel", text:"completed a linear relations unit test."},
+    {id:"mn6", stemId:"ma_pat", unitId:"mu_ineq", text:"completed an inequalities in-class assignment with a chosen partner."},
+    {id:"mn7", stemId:"ma_pat", unitId:"mu_ineq", text:"completed an inequalities unit test."},
+    {id:"mq1", stemId:"ma_pat", unitId:"mu_ineq", text:"completed an inequalities quiz."},
     // Space and Shape
-    {id:"ms1", stemId:"ma_space", unitId:"", text:"completed a similarity and scale summative quiz."},
-    {id:"ms2", stemId:"ma_space", unitId:"", text:"completed a surface area unit test."},
-    {id:"ms3", stemId:"ma_space", unitId:"", text:"completed a surface area in-class assignment with a chosen partner."},
-    {id:"ms4", stemId:"ma_space", unitId:"", text:"completed a circle geometry unit test influenced by PAT questions."},
-    {id:"ms5", stemId:"ma_space", unitId:"", text:"completed a partner choose-your-own-adventure circle geometry unit test."},
-    {id:"ms6", stemId:"ma_space", unitId:"", text:"created a summary sheet with words, equations, and visuals for the properties learned in circle geometry."},
-    {id:"ms7", stemId:"ma_space", unitId:"", text:"completed a symmetry unit test influenced by PAT questions."},
-    {id:"ms8", stemId:"ma_space", unitId:"", text:"created a logo that visually represents both line and rotational symmetry."},
+    {id:"ms1", stemId:"ma_space", unitId:"mu_sim", text:"completed a similarity and scale summative quiz."},
+    {id:"ms2", stemId:"ma_space", unitId:"mu_sa", text:"completed a surface area unit test."},
+    {id:"ms3", stemId:"ma_space", unitId:"mu_sa", text:"completed a surface area in-class assignment with a chosen partner."},
+    {id:"ms4", stemId:"ma_space", unitId:"mu_circ", text:"completed a circle geometry unit test influenced by PAT questions."},
+    {id:"ms5", stemId:"ma_space", unitId:"mu_circ", text:"completed a partner choose-your-own-adventure circle geometry unit test."},
+    {id:"ms6", stemId:"ma_space", unitId:"mu_circ", text:"created a summary sheet with words, equations, and visuals for the properties learned in circle geometry."},
+    {id:"ms7", stemId:"ma_space", unitId:"mu_sym", text:"completed a symmetry unit test influenced by PAT questions."},
+    {id:"ms8", stemId:"ma_space", unitId:"mu_sym", text:"created a logo that visually represents both line and rotational symmetry."},
     // Stats and Probability
-    {id:"mt1", stemId:"ma_stat", unitId:"", text:"participated in a subjective probability assignment."},
-    {id:"mt2", stemId:"ma_stat", unitId:"", text:"completed a subjective probability review about the game Farkle."},
-    {id:"mt3", stemId:"ma_stat", unitId:"", text:"completed a project based on surveying and analysis while identifying possible biases, where {they} created and interpreted graphs and reached an overall finding."},
-    {id:"mq2", stemId:"ma_stat", unitId:"", text:"completed a statistics quiz."}
+    {id:"mt1", stemId:"ma_stat", unitId:"mu_stat", text:"participated in a subjective probability assignment."},
+    {id:"mt2", stemId:"ma_stat", unitId:"mu_stat", text:"completed a subjective probability review about the game Farkle."},
+    {id:"mt3", stemId:"ma_stat", unitId:"mu_stat", text:"completed a project based on surveying and analysis while identifying possible biases, where {they} created and interpreted graphs and reached an overall finding."},
+    {id:"mq2", stemId:"ma_stat", unitId:"mu_stat", text:"completed a statistics quiz."}
   ],
   actions:[
     {id:"mna", stemId:"ma_num",   text:"to engage fully in number sense topics"},

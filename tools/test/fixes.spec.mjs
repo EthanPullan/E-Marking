@@ -18,7 +18,9 @@ export default async function (h) {
   await p.selectOption(row + ' select[data-fkey$=":stem"]', "st_r");
   h.ok(await p.$eval(row + ' select[data-fkey$=":act"]', e => e.value) === "a4", "Science 9: stem change switches to that stem's first focus");
 
-  await p.selectOption("#subjectSel", "Math 9"); await p.click("text=+ Add strength");
+  await p.selectOption("#subjectSel", "Math 9");
+  await p.evaluate(() => { B().units.forEach(u => { u.hidden = false; }); }); // the Stats unit starts hidden
+  await p.click("text=+ Add strength");
   await p.selectOption('.section.strength .crow:last-child select[data-fkey$=":stem"]', "ma_stat");
   const opts = await p.$$eval('.section.strength .crow:last-child select[data-fkey$=":task"] option', o => o.map(x => x.textContent));
   h.ok(!opts.some(t => /\{\w+\}/.test(t)), "no raw {placeholders} in evidence dropdowns");
