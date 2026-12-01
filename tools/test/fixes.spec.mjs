@@ -30,8 +30,9 @@ export default async function (h) {
   await p.click("text=+ Add other comment");
   h.ok(await p.locator(".section.other .crow").count() === 2, "other comments can be added in a bank with no stems / no types");
 
-  const [dl] = await Promise.all([p.waitForEvent("download"), p.click("#exportBtn")]);
-  h.ok(dl.suggestedFilename().startsWith("emarking-all-data-"), "Export data file is named for all data");
+  await p.click("#exportBtn");
+  const [dl] = await Promise.all([p.waitForEvent("download"), p.click("#exGo")]);
+  h.ok(dl.suggestedFilename().startsWith("emarking-backup-"), "the export file is named as a backup of all data");
 
   await p.selectOption("#subjectSel", "Science 9");
   for (let i = 0; i < 4; i++) await p.click("text=+ Add strength");
