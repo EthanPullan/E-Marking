@@ -36,7 +36,7 @@ jobs:
 
       - uses: actions/setup-node@v7
         with:
-          node-version: '20'
+          node-version: '24'
           package-manager-cache: false   # this job can push to main: no dependency cache, as setup-node advises for privileged jobs
 
       - name: Install tooling deps (jsdom)
