@@ -1361,7 +1361,7 @@ function clone(o){ return JSON.parse(JSON.stringify(o)); }
 function uid(p){ return p+"_"+Math.random().toString(36).slice(2,8); }
 function byId(arr,id){ return arr.find(x=>x.id===id); }
 function properName(s){ s=(s||"").trim(); return s ? s.charAt(0).toUpperCase()+s.slice(1) : ""; }
-function setDirty(){ dirty=true; scheduleAutosave(); updateSaveStatus(); }
+function setDirty(){ dirty=true; editsSinceLoad++; scheduleAutosave(); updateSaveStatus(); }
 /* After the work is written to a file (export / download copy) or freshly loaded from one. */
 function markClean(){ dirty=false; updateSaveStatus(); }
 
@@ -2946,7 +2946,36 @@ let prefs = (function(){
   catch(e){ return {autosave:true}; }
 })();
 function savePrefs(){ storageSet(PREFS_KEY, JSON.stringify(prefs)); }
-let autosaveTimer=null, autosaveOk=true, lastAutosave=null;
+/* IndexedDB mirror of the autosave. localStorage is read synchronously at startup,
+   but Chromium writes it to disk lazily and a fast double reload can lose it;
+   IndexedDB transactions are committed when they complete. Every autosave goes to
+   both; on open, whichever copy is newer wins (and repairs the other). IndexedDB
+   is also the fallback when localStorage is blocked or full. All calls fail soft. */
+const IDB_NAME="emarking", IDB_STORE="kv";
+let idbOpen=null;
+function idb(){
+  if(!idbOpen) idbOpen=new Promise((res,rej)=>{
+    let r; try{ r=window.indexedDB.open(IDB_NAME,1); }catch(e){ rej(e); return; }
+    r.onupgradeneeded=()=>r.result.createObjectStore(IDB_STORE);
+    r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); r.onblocked=()=>rej(new Error("blocked"));
+  });
+  return idbOpen;
+}
+function idbTx(mode, fn){
+  return idb().then(d=>new Promise((res,rej)=>{
+    const tx=d.transaction(IDB_STORE,mode), req=fn(tx.objectStore(IDB_STORE));
+    tx.oncomplete=()=>res(req && req.result); tx.onerror=tx.onabort=()=>rej(tx.error);
+  }));
+}
+function idbPut(k,v){ return idbTx("readwrite", st=>st.put(v,k)).then(()=>true, ()=>false); }
+function idbGet(k){ return idbTx("readonly", st=>st.get(k)).then(v=>v==null?null:v, ()=>null); }
+function idbDel(k){ return idbTx("readwrite", st=>st.delete(k)).then(()=>true, ()=>false); }
+function parseRecord(raw){
+  try{ const r=typeof raw==="string" ? JSON.parse(raw) : raw; return (r && r.data && typeof r.data==="object" && typeof r.savedAt==="string") ? r : null; }
+  catch(e){ return null; }
+}
+
+let autosaveTimer=null, autosaveOk=true, lastAutosave=null, editsSinceLoad=0;
 function scheduleAutosave(){
   if(!prefs.autosave) return;
   clearTimeout(autosaveTimer); autosaveTimer=setTimeout(autosaveNow, 500);
@@ -2955,16 +2984,18 @@ function autosaveNow(){
   clearTimeout(autosaveTimer); autosaveTimer=null;
   if(!prefs.autosave) return;
   const now=new Date().toISOString();
-  const ok=storageSet(AUTOSAVE_KEY, JSON.stringify({savedAt:now, data:clone(state)}));   // keeps activeId so the same student reopens
+  const json=JSON.stringify({savedAt:now, data:clone(state)});   // keeps activeId so the same student reopens
+  const ok=storageSet(AUTOSAVE_KEY, json);
   if(ok) lastAutosave=now;
-  else if(autosaveOk) announce("Couldn\u2019t save on this computer. Use Export data to keep your work.");
   autosaveOk=ok; updateSaveStatus();
+  idbPut(AUTOSAVE_KEY, json).then(idbOk=>{
+    if(ok) return;
+    if(idbOk){ if(!lastAutosave || lastAutosave<=now){ lastAutosave=now; autosaveOk=true; updateSaveStatus(); } }   // localStorage blocked/full, IndexedDB worked
+    else if(!autosaveOk) announce("Couldn\u2019t save on this computer. Use Export data to keep your work.");
+  });
 }
-function readAutosave(){
-  try{ const r=JSON.parse(storageGet(AUTOSAVE_KEY)||"null"); return (r && r.data && typeof r.data==="object") ? r : null; }
-  catch(e){ return null; }
-}
-function clearAutosave(){ clearTimeout(autosaveTimer); autosaveTimer=null; storageDel(AUTOSAVE_KEY); lastAutosave=null; updateSaveStatus(); }
+function readAutosave(){ return parseRecord(storageGet(AUTOSAVE_KEY)); }
+function clearAutosave(){ clearTimeout(autosaveTimer); autosaveTimer=null; storageDel(AUTOSAVE_KEY); idbDel(AUTOSAVE_KEY); lastAutosave=null; updateSaveStatus(); }
 function fmtTime(iso){
   const d=new Date(iso); if(isNaN(d)) return "an earlier session";
   return d.toLocaleString([], {weekday:"short", month:"short", day:"numeric", hour:"numeric", minute:"2-digit"});
@@ -3527,29 +3558,54 @@ document.getElementById("saveCopyBtn").addEventListener("click", downloadCopy);
    - plain page (no baked data): reopen the autosaved work and say so;
    - baked copy whose data matches, or is newer: keep the file's work;
    - baked copy with OLDER data than the autosave: ask which to open. */
-let startupNotice=null, startupChoice=null;
+let startupNotice=null, startupChoice=null, bakedClone=null;
+/* What to do with an autosave record: "restore" it, "ask" (it is newer than this
+   file's baked data), "same" (identical to the baked data) or "keep" the file's work. */
+function restorePlan(rec){
+  if(!rec) return "keep";
+  if(!bakedClone) return "restore";
+  if(sameWork(rec.data, bakedClone)) return "same";
+  const bakedAt=bakedClone.meta && bakedClone.meta.savedAt;
+  return (bakedAt && bakedAt>=rec.savedAt) ? "keep" : "ask";   // a newer file wins; autosave catches up on the next change
+}
+function applyAutosaveRecord(rec){
+  if(!loadStateFromObject(clone(rec.data))) return false;
+  if(rec.data.activeId && byId(state.students, rec.data.activeId)) state.activeId=rec.data.activeId;
+  lastAutosave=rec.savedAt; dirty=false;
+  return true;
+}
 (function(){
   const el=document.getElementById("emarking-saved-data");
   const raw=el && (el.textContent||"").trim();
   let baked=null;
   if(raw){ try{ baked=JSON.parse(raw); }catch(e){ /* ignore a corrupt island and fall back to defaults */ } }
   const rec = prefs.autosave ? readAutosave() : null;
-  const bakedClone = baked ? clone(baked) : null;           // loadStateFromObject normalizes in place
+  bakedClone = baked ? clone(baked) : null;                 // loadStateFromObject normalizes in place
   if(baked && loadStateFromObject(baked)) dirty=false;
-  if(!rec) return;
-  if(!bakedClone){
-    if(loadStateFromObject(clone(rec.data))){
-      if(rec.data.activeId && byId(state.students, rec.data.activeId)) state.activeId=rec.data.activeId;
-      lastAutosave=rec.savedAt; dirty=false;
-      startupNotice="Restored your work from "+fmtTime(rec.savedAt)+", saved on this computer.";
-    }
-    return;
-  }
-  if(sameWork(rec.data, bakedClone)){ lastAutosave=rec.savedAt; return; }
-  const bakedAt=bakedClone.meta && bakedClone.meta.savedAt;
-  if(bakedAt && bakedAt>=rec.savedAt) return;               // the file is newer; autosave catches up on the next change
-  startupChoice={rec, bakedAt};
+  const plan=restorePlan(rec);
+  if(plan==="restore"){ if(applyAutosaveRecord(rec)) startupNotice="Restored your work from "+fmtTime(rec.savedAt)+", saved on this computer."; }
+  else if(plan==="same") lastAutosave=rec.savedAt;
+  else if(plan==="ask") startupChoice={rec, bakedAt:bakedClone.meta && bakedClone.meta.savedAt};
 })();
+/* Second look, in IndexedDB (async). Only acts if its copy is newer than the
+   localStorage one and the teacher hasn't started editing or answering a dialog. */
+function checkIndexedDbCopy(){
+  if(!prefs.autosave) return Promise.resolve();
+  const edits0=editsSinceLoad;
+  return idbGet(AUTOSAVE_KEY).then(raw=>{
+    const rec=parseRecord(raw); if(!rec) return;
+    const ls=readAutosave();
+    if(ls && ls.savedAt>=rec.savedAt) return;                 // localStorage is at least as new
+    if(editsSinceLoad!==edits0 || document.querySelector("dialog[open]")) return;
+    storageSet(AUTOSAVE_KEY, JSON.stringify(rec));            // repair localStorage
+    const plan=restorePlan(rec);
+    if(plan==="restore" && applyAutosaveRecord(rec)){
+      render(); updateSaveStatus();
+      showToast("Restored your work from "+fmtTime(rec.savedAt)+", saved on this computer.");
+    } else if(plan==="ask") askWhichWork({rec, bakedAt:bakedClone.meta && bakedClone.meta.savedAt});
+    else if(plan==="same"){ lastAutosave=rec.savedAt; updateSaveStatus(); }
+  });
+}
 function askWhichWork(choice){
   const dlg=openDialog(
     '<h2>Two saved versions of your work</h2>'+
@@ -3585,6 +3641,7 @@ render();
 updateSaveStatus();
 if(startupChoice) askWhichWork(startupChoice);
 else if(startupNotice) showToast(startupNotice);
+checkIndexedDbCopy();
 </script>
 </body>
 </html>
