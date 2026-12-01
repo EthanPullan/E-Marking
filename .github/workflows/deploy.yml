@@ -20,11 +20,11 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  deploy:
+  # Upload and deploy run as separate jobs (as in GitHub's Pages starter workflow for
+  # Jekyll). In one job, deploy-pages looked the artifact up ~0.25 s after the upload
+  # finalized and sometimes found none yet; waiting for the build job avoids that race.
+  build:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       # Action majors that run on Node 24 (GitHub is retiring the Node 20 runtime).
       - uses: actions/checkout@v7
@@ -38,5 +38,13 @@ jobs:
         with:
           path: _site
           include-hidden-files: true   # v4+ skips dotfiles by default; keep .nojekyll in the site as before
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - id: deployment
         uses: actions/deploy-pages@v5
