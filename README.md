@@ -48,6 +48,19 @@ if asked, paste it between the code fences, and submit. (Nothing is sent automat
 app only opens a link.) If the maintainer approves it, a GitHub Action validates the bank,
 bakes it into the seed, and ships it as a built-in bank for everyone.
 
+## Tests
+
+[`tools/test/`](tools/test/) holds browser tests (Playwright + axe-core) for keyboard
+and focus behaviour, autosave and restore, the comment-building features, and WCAG 2.2
+AA accessibility scans in light and dark themes. They run on every pull request
+([`.github/workflows/test.yml`](.github/workflows/test.yml)). To run them locally:
+
+```bash
+cd tools && npm ci && npx playwright install chromium && npm test
+```
+
+`npm test -- autosave` runs only the spec files whose name contains `autosave`.
+
 Maintainer notes live in [`tools/`](tools/) and [`.github/workflows/`](.github/workflows/):
 approval is the `approved-bank` label on a submission issue, and Pages must be set to deploy
 from **GitHub Actions** (Settings → Pages → Source). None of this tooling ships in

@@ -6,9 +6,12 @@
   "description": "Maintainer/CI tooling for E-Marking: validate and bake approved community bank submissions into the seed of index.html. NEVER shipped in index.html and not required to run the app.",
   "scripts": {
     "bake": "node bake-bank.mjs ../index.html",
-    "verify": "node verify-bake.mjs ../index.html"
+    "verify": "node verify-bake.mjs ../index.html",
+    "test": "node test/run.mjs"
   },
   "devDependencies": {
-    "jsdom": "^24.1.3"
+    "axe-core": "4.10.2",
+    "jsdom": "^24.1.3",
+    "playwright": "1.63.0"
   }
 }
