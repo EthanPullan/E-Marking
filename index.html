@@ -1555,7 +1555,9 @@ function buildGrowth(stu, g){
   if(action || step){
     line += " As a next step, {sub} is encouraged "+(action?action.text:"")+(step?" "+step.text:"");
   }
-  return tidy(subst(line, stu));
+  line = tidy(subst(line, stu));
+  // A focus picked without a goal has no period of its own (the bank rules leave it off so a goal can follow).
+  return /[.!?]["\u201d\u2019)]?$/.test(line) ? line : line+".";
 }
 function studentHasContent(stu){
   const w = stu.work && stu.work[state.meta.activeSubject];
@@ -1703,14 +1705,23 @@ function renameSubject(oldName, newName){
   if(!newName || newName===oldName) return;
   if(state.banks[newName]){ alert("A bank named \""+newName+"\" already exists."); renderBank(); return; }
   state.banks[newName]=state.banks[oldName]; delete state.banks[oldName];
+  noteBuiltInRemoved(oldName);
   state.students.forEach(s=>{ if(s.work && s.work[oldName]){ s.work[newName]=s.work[oldName]; delete s.work[oldName]; } });
   if(state.meta.activeSubject===oldName) state.meta.activeSubject=newName;
   setDirty(); render(); renderBank();
+}
+/* Built-in banks the teacher deleted or renamed, so a later load doesn't add them back
+   (see addMissingBuiltInBanks). */
+function noteBuiltInRemoved(name){
+  if(!ORIGINAL_BANKS[name]) return;
+  const list=state.meta.deletedBanks=Array.isArray(state.meta.deletedBanks) ? state.meta.deletedBanks : [];
+  if(!list.includes(name)) list.push(name);
 }
 function removeSubject(name){
   if(subjectNames().length<=1){ alert("You need at least one comment bank."); return; }
   if(!confirm("Delete the \""+name+"\" comment bank and every comment written in it?")) return;
   delete state.banks[name];
+  noteBuiltInRemoved(name);
   state.students.forEach(s=>{ if(s.work) delete s.work[name]; });
   state.meta.activeSubject = subjectNames()[0];
   setDirty(); render(); renderBank();
@@ -3041,22 +3052,27 @@ function scheduleAutosave(){
   if(!prefs.autosave) return;
   clearTimeout(autosaveTimer); autosaveTimer=setTimeout(autosaveNow, 500);
 }
-function autosaveNow(){
+/* The data part of the last record written; a save with nothing new is skipped (the
+   whole state is serialized on the main thread, which is noticeable on slow laptops). */
+let lastSavedData=null;
+function autosaveNow(force){
   clearTimeout(autosaveTimer); autosaveTimer=null;
   if(!prefs.autosave) return;
+  const data=JSON.stringify(state);                          // keeps activeId so the same student reopens
+  if(!force && data===lastSavedData && autosaveOk && lastAutosave) return;
   const now=new Date().toISOString();
-  const json=JSON.stringify({savedAt:now, data:clone(state)});   // keeps activeId so the same student reopens
+  const json='{"savedAt":'+JSON.stringify(now)+',"data":'+data+'}';
   const ok=storageSet(AUTOSAVE_KEY, json);
-  if(ok) lastAutosave=now;
+  if(ok){ lastAutosave=now; lastSavedData=data; }
   autosaveOk=ok; updateSaveStatus();
   idbPut(AUTOSAVE_KEY, json).then(idbOk=>{
     if(ok) return;
-    if(idbOk){ if(!lastAutosave || lastAutosave<=now){ lastAutosave=now; autosaveOk=true; updateSaveStatus(); } }   // localStorage blocked/full, IndexedDB worked
+    if(idbOk){ if(!lastAutosave || lastAutosave<=now){ lastAutosave=now; lastSavedData=data; autosaveOk=true; updateSaveStatus(); } }   // localStorage blocked/full, IndexedDB worked
     else if(!autosaveOk) announce("Couldn\u2019t save on this computer. Use Export PDF to keep your work.");
   });
 }
 function readAutosave(){ return parseRecord(storageGet(AUTOSAVE_KEY)); }
-function clearAutosave(){ clearTimeout(autosaveTimer); autosaveTimer=null; storageDel(AUTOSAVE_KEY); idbDel(AUTOSAVE_KEY); lastAutosave=null; updateSaveStatus(); }
+function clearAutosave(){ clearTimeout(autosaveTimer); autosaveTimer=null; storageDel(AUTOSAVE_KEY); idbDel(AUTOSAVE_KEY); lastAutosave=null; lastSavedData=null; updateSaveStatus(); }
 function fmtTime(iso){
   const d=new Date(iso); if(isNaN(d)) return "an earlier session";
   return d.toLocaleString([], {weekday:"short", month:"short", day:"numeric", hour:"numeric", minute:"2-digit"});
@@ -3112,7 +3128,7 @@ function hideToast(){
    in a toast (and Ctrl/Cmd+Z outside text fields) until the toast goes away. */
 let undoSnap=null;
 function undoable(msg, fn){
-  const snap=clone(state), before=JSON.stringify(state);
+  const before=JSON.stringify(state), snap=JSON.parse(before);   // one serialization for both the snapshot and the change check
   fn();
   if(JSON.stringify(state)===before) return;           // cancelled, nothing changed
   setDirty();
@@ -3177,7 +3193,7 @@ function openSettings(){
   paint();
   dlg.querySelector("#setAutosave").addEventListener("change", e=>{
     prefs.autosave=e.target.checked; savePrefs();
-    if(prefs.autosave){ autosaveOk=true; autosaveNow(); announce("Autosave is on."); }
+    if(prefs.autosave){ autosaveOk=true; autosaveNow(true); announce("Autosave is on."); }
     else { clearAutosave(); dirty=true; announce("Autosave is off and the saved copy was removed from this computer."); }
     paint(); updateSaveStatus();
   });
@@ -3693,8 +3709,19 @@ function loadStateFromObject(d){
   Object.values(state.banks).forEach(normalizeBank);
   if(!Array.isArray(state.otherComments)) state.otherComments = clone(DEFAULT_OTHER_COMMENTS);
   state.students.forEach(s=>{ if(!s.work) s.work={}; });
+  addMissingBuiltInBanks();
   state.activeId = state.students[0]?.id || null;
   return true;
+}
+/* Saved work keeps the banks it was saved with, so a teacher's edited wording is never
+   overwritten. Built-in and community banks shipped since then are added, except ones
+   the teacher deleted or renamed (meta.deletedBanks). */
+function addMissingBuiltInBanks(){
+  const gone=Array.isArray(state.meta.deletedBanks) ? state.meta.deletedBanks.filter(x=>typeof x==="string") : [];
+  if(gone.length) state.meta.deletedBanks=gone; else delete state.meta.deletedBanks;
+  Object.keys(ORIGINAL_BANKS).forEach(name=>{
+    if(!state.banks[name] && !gone.includes(name)) state.banks[name]=clone(ORIGINAL_BANKS[name]);
+  });
 }
 /* Import data: an E-Marking backup PDF, or an older .json export / downloaded .html copy. */
 async function importData(file){
