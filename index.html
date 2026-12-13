@@ -595,6 +595,7 @@
       <li><span class="kbd">{their}</span> → his / her / their / the name's</li>
       <li><span class="kbd">{poss}</span> → his / her / their, or "the" when no pronoun is set (avoids repeating the name)</li>
       <li><span class="kbd">{they}</span> · <span class="kbd">{them}</span> · <span class="kbd">{theyre}</span> for he/she/they forms</li>
+      <li><span class="kbd">{was}</span> → was, or were for they/them (e.g. "{they} {was} asked to…")</li>
       <li><span class="kbd">{stems}</span> → the stem name(s) ticked on an Other comment</li>
       <li><span class="kbd">{outcome|outcomes}</span> → picks the first word for one stem, the second for several</li>
     </ul>
@@ -1497,16 +1498,16 @@ function newBankTemplate(){
 function pronounMap(stu){
   const name = properName(stu.first) || "The student";
   switch(stu.pronoun){
-    case "he":   return {name, sub:"he",  their:"his",  poss:"his",  they:"he",  them:"him",  theyre:"he is",  is:"is",  has:"has"};
-    case "she":  return {name, sub:"she", their:"her",  poss:"her",  they:"she", them:"her",  theyre:"she is", is:"is",  has:"has"};
-    case "they": return {name, sub:name, their:"their",poss:"their",they:"they",them:"them", theyre:"they are",is:"are", has:"have"};
-    default:     return {name, sub:name, their:name+"\u2019s", poss:"the", they:name, them:name, theyre:name+" is", is:"is", has:"has"};
+    case "he":   return {name, sub:"he",  their:"his",  poss:"his",  they:"he",  them:"him",  theyre:"he is",  is:"is",  has:"has",  was:"was"};
+    case "she":  return {name, sub:"she", their:"her",  poss:"her",  they:"she", them:"her",  theyre:"she is", is:"is",  has:"has",  was:"was"};
+    case "they": return {name, sub:name, their:"their",poss:"their",they:"they",them:"them", theyre:"they are",is:"are", has:"have", was:"were"};
+    default:     return {name, sub:name, their:name+"\u2019s", poss:"the", they:name, them:name, theyre:name+" is", is:"is", has:"has", was:"was"};
   }
 }
 function subst(str, stu){
   if(!str) return "";
   const m = pronounMap(stu);
-  return str.replace(/\{(name|sub|their|poss|they|them|theyre|is|has)\}/g, (_,k)=> m[k] ?? ("{"+k+"}"));
+  return str.replace(/\{(name|sub|their|poss|they|them|theyre|is|has|was)\}/g, (_,k)=> m[k] ?? ("{"+k+"}"));
 }
 function tidy(s){
   return s.replace(/\s+([.,;:])/g,"$1").replace(/\s{2,}/g," ").replace(/\.\./g,".").trim();
@@ -2544,7 +2545,7 @@ function openAllComments(){
 /* Dropdown label for a bank phrase: placeholders become neutral wording so no raw
    {token} shows. Full text is kept (the select's CSS width clips the closed box;
    the open list and screen readers get the whole phrase). */
-const PICKER_WORDS = {name:"the student", sub:"the student", their:"their", poss:"their", they:"they", them:"them", theyre:"they are", is:"is", has:"has"};
+const PICKER_WORDS = {name:"the student", sub:"the student", their:"their", poss:"their", they:"they", them:"them", theyre:"they are", is:"is", has:"has", was:"was"};
 function pickerLabel(s){ return String(s||"").replace(/\{(\w+)\}/g, (m,k)=> PICKER_WORDS[k] || m); }
 
 /* ============================================================ RENDER: BANK ============================================================ */
@@ -2581,7 +2582,7 @@ function renderBankInner(){
     '<div class="legend">'+
       '<code><b>{name}</b> → the student</code>'+
       '<code><b>{their}</b> → his / her / their</code>'+
-      '<code><b>{they}</b> · <b>{them}</b> · <b>{theyre}</b></code>'+
+      '<code><b>{they}</b> · <b>{them}</b> · <b>{theyre}</b> · <b>{was}</b></code>'+
       '<code><b>{stems}</b> → selected stem name(s)</code>'+
       '<code><b>{outcome|outcomes}</b> → auto singular/plural</code>'+
     '</div>';

@@ -11,6 +11,7 @@ export default async function (h) {
       ["no double space", t => !/\s{2,}/.test(t)],
       ["no double period", t => !/\.\s*\./.test(t)],
       ["no space before punctuation", t => !/\s[.,;:]/.test(t)],
+      ["no \"they was\"", t => !/\bthey was\b/i.test(t)],
     ];
     const bad = {}; let n = 0;
     const check = (where, t) => {
@@ -47,9 +48,13 @@ export default async function (h) {
     return { n, bad };
   });
   h.ok(r.n > 1000, "built " + r.n + " lines across every built-in bank");
-  for (const name of ["ends with a period", "no unfilled {placeholder}", "no double space", "no double period", "no space before punctuation"]) {
+  for (const name of ["ends with a period", "no unfilled {placeholder}", "no double space", "no double period", "no space before punctuation", "no \"they was\""]) {
     const list = r.bad[name] || [];
     h.ok(!list.length, "every line: " + name + (list.length ? " — " + list.length + " fail, e.g.\n      " + list.slice(0, 3).join("\n      ") : ""));
   }
+  const was = await p.evaluate(() => ["she", "he", "they", "name"].map(pronoun =>
+    subst("{they} {was} asked to explain.", { id: "t", first: "alex", last: "", pronoun })));
+  h.ok(JSON.stringify(was) === JSON.stringify(["she was asked to explain.", "he was asked to explain.", "they were asked to explain.", "Alex was asked to explain."]),
+    "{was} agrees with each pronoun: " + was.join(" | "));
   h.noErrors(p);
 }
